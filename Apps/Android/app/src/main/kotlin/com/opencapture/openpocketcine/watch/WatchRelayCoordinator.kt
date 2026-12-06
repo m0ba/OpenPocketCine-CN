@@ -115,9 +115,7 @@ class WatchRelayCoordinator(
     private fun currentStatus(): WatchRelayStatus = model.session.status.value.toRelayStatus()
 
     private fun publishStatus() {
-        val snapshot = currentStatus()
-        server.publishStatus(snapshot)
-        _status.value = snapshot
+        _status.value = currentStatus()
     }
 
     private fun handleCommand(action: Int): Boolean {
@@ -259,6 +257,8 @@ private class WatchRelayFrameCapture(private val activity: Activity) {
             if (bytes.isNotEmpty()) latest = bytes
             if (scaled !== cropped) scaled.recycle()
             cropped.recycle()
+        } catch (_: Exception) {
+            // A transient Surface/Bitmap failure must not take down the camera UI.
         } finally {
             source.recycle()
         }
@@ -308,15 +308,8 @@ private class WatchRelayServer(
     private val command: (Int) -> Boolean,
 ) {
     @Volatile
-    private var publishedStatus: WatchRelayStatus? = null
-
-    @Volatile
     private var running = false
     private var socket: java.net.ServerSocket? = null
-
-    fun publishStatus(value: WatchRelayStatus) {
-        publishedStatus = value
-    }
 
     fun start() {
         if (running) return

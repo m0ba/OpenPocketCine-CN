@@ -360,7 +360,7 @@ npm run build
 产物：
 
 ```text
-watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.5.rpk
+watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.6.rpk
 ```
 
 本机验证：
