@@ -1,5 +1,5 @@
 [versions]
-androidCompileSdk = "36"
+androidCompileSdk = "37"
 agp = "9.5.2"
 kotlin = "2.4.21"
 coroutines = "1.11.0"
