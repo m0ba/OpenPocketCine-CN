@@ -60,7 +60,10 @@
 - [x] Watch 端 `npm test` 源码协议检查通过
 - [ ] OpenPocketCine 主界面全量汉化
 - [x] OpenCine 共享 UI 主流程汉化（fork commit `13dc7d3d3a243ad3bb32c988cde719cef14b37d1`）
-- [ ] OpenCine 共享 UI 深层工具和帮助全量汉化
+- [x] OpenCine 七个设置分页及帮助正文汉化（fork commit `13ea5a067f6c41576818fcf417a13df86e62dd60`）
+- [x] 拍摄/媒体列表、回放、相机连接与配网页主要文案汉化
+- [x] “手表遥控”加入操作设置，位于“链路”之后
+- [ ] 诊断、问题报告等低频辅助页面全量汉化
 - [ ] 错误、权限、录制确认全量汉化
 - [ ] 中文截图
 
@@ -92,6 +95,10 @@
 - [x] 0.1.7 APK SHA256 `8a94386a1f182a5406a18949e582eea0295330d59d0faec0d230873f76a98450`
 - [x] 0.1.7 RPK SHA256 `f874127632ba5ede838746b11327d56166ee841f54841ec6f5b3e255238ac061`
 - [x] GitHub asset digest 与 `SHA256SUMS.txt` 一致
+- [x] `cn-v0.1.8` 完整 Actions 构建通过（run `47647416710`，Android/Watch/Release 均成功）
+- [x] `cn-v0.1.8` APK/RPK/SHA256 已上传
+- [x] `cn-v0.1.8` APK SHA256 `641b0020d2f1856147345e88d2153c09c1eb2ae77655b9c514099dd4e89c8e85`
+- [x] `cn-v0.1.8` RPK SHA256 `2546e6b43041a29ec1c11431ac7dc0e21d6e3d35ef7866850d76d1c0b6f70e86`
 
 ## M5 真机验收
 
@@ -111,8 +118,9 @@
 - [x] 操作模式按钮可用（用户真机确认功能正常）
 - [x] 连续运行 30 分钟不重启（用户真机确认）
 - [x] 中文主流程（OpenCine 主界面、配对和设置）
-- [ ] OpenCine 深层工具和帮助正文全量汉化
-- [ ] 0.1.7 真机验证 PixelCopy 闪烁已消失
+- [x] OpenCine 七个设置分页、媒体页和连接页主要文案已由固定提交 `13ea5a06` 提供
+- [ ] `cn-v0.1.8` 真机验证汉化、手表遥控分页及界面闪烁
+- [ ] 低频诊断/报告页面全量汉化
 - [ ] 小白教程从零可完成
 
 ## 已知限制
