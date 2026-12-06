@@ -226,7 +226,7 @@ private fun OpenPocketCineApp(model: AppModel) {
     }
 
     MonitorAppRoot(
-        brand = MonitorLaunchBrand(R.drawable.opc_app_logo, "OpenPocketCine", Color(0xFF0E0E0E), BrandColors.ink, OpcFonts.sora),
+        brand = MonitorLaunchBrand(R.drawable.opc_app_logo, "OpenPocketCine 中文版", Color(0xFF0E0E0E), BrandColors.ink, OpcFonts.sora),
         keepScreenAwake = model.keepScreenAwake,
         reports = MonitorReportsOffer(AppDiagnostics.consent, AppDiagnostics.reporting, AppDiagnostics.host.product) {
             model.privacyOpen = true
@@ -268,20 +268,20 @@ internal fun pairingWizard(
     radioOn: Boolean,
 ) = PairingWizard(
     bodies = listOf(
-        "Turn the camera on and keep the phone nearby. Pocket and Nano both appear. Choose the one you want.",
-        "If the camera shows Approve, tap it on that camera's screen. First-time pairing can wait up to 90 seconds.",
-        "We read the camera's network over Bluetooth, then join its Wi-Fi for you.",
-        "Exposure, LUTs and scopes go live as soon as the video link is up.",
+        "打开相机并让手机保持在附近，Pocket 和 Nano 都会出现在列表中。",
+        "如果相机屏幕显示“确认/配对”，请在相机上点击确认。首次配对最多可能需要 90 秒。",
+        "应用会通过蓝牙读取相机网络，然后自动加入相机 Wi-Fi。",
+        "视频链路建立后，曝光、LUT 和监看工具会自动启用。",
     ),
-    approveLines = listOf("Look for an Approve / pairing prompt", "Tap it on the camera screen"),
-    joinLines = listOf("Leave the camera on. It brings up its own Wi-Fi", "On 5.8 GHz that can take about a minute; we keep trying"),
+    approveLines = listOf("留意相机端的配对确认", "在相机屏幕上点击确认"),
+    joinLines = listOf("保持相机开机，相机会自动开启 Wi-Fi", "5.8 GHz 网络可能需要约一分钟，应用会持续尝试"),
     label = label,
     joinedNetwork = joinedNetwork,
     vpnActive = vpnActive,
     blocker = when {
-        !granted && needsSettings -> "Open Settings"
-        !granted -> "Allow ${DiscoveryPermissions.settingsName(DiscoveryPermissions.discovery()).lowercase()}"
-        !radioOn -> "Turn Bluetooth on"
+        !granted && needsSettings -> "打开设置"
+        !granted -> "允许${DiscoveryPermissions.settingsName(DiscoveryPermissions.discovery())}"
+        !radioOn -> "打开蓝牙"
         else -> null
     },
 )
@@ -309,7 +309,7 @@ private fun LinkExperience(
     val phase by model.session.phaseFlow.collectAsState()
     val radioOn by model.session.radioOn.collectAsState()
     // The DJI integration declares its nearby tap (pair at once) and setup naming (none).
-    AppShell(model.shell, ShellBrand("OpenPocketCine"),
+    AppShell(model.shell, ShellBrand("OpenPocketCine 中文版"),
         ShellActions(
             diagnostics = { DiagnosticCenter.shareReport(context, model.session) },
             reportProblem = { model.problemReportOpen = true },

@@ -52,14 +52,14 @@
 - [x] Android App 名称中文资源
 - [x] 手表端主要界面中文
 - [x] 新增 Android 手表遥控面板中文
-- [x] OpenCine-CN 主界面、配对和设置主流程汉化
+- [x] OpenCine-CN 主界面、配对、设置和监看辅助标签主流程汉化
 - [x] 中文安装教程
 - [x] 中文常见问题
 - [x] 中文实施方案
 - [x] 小白全套安装教程
 - [x] Watch 端 `npm test` 源码协议检查通过
 - [ ] OpenPocketCine 主界面全量汉化
-- [x] OpenCine 共享 UI 主流程汉化
+- [x] OpenCine 共享 UI 主流程汉化（fork commit `de2e2e4affbd9d218bb296ccb95e46bf057ef41e`）
 - [ ] OpenCine 共享 UI 深层工具和帮助全量汉化
 - [ ] 错误、权限、录制确认全量汉化
 - [ ] 中文截图

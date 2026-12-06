@@ -38,6 +38,7 @@ import kotlinx.coroutines.isActive
 /** The actual live adapter; native fixtures exercise its frame factories and discard owner. */
 internal fun monitorLiveFeedSource(
     sessionOwner: () -> PocketCameraSession,
+    faceDetectWanted: StateFlow<Boolean>,
     watchWantsFrame: () -> Boolean = { false },
     watchFrameDue: () -> Boolean = { false },
     onWatchNv21: (ByteArray, Int, Int) -> Unit = { _, _, _ -> },

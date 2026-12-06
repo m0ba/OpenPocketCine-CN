@@ -21,7 +21,7 @@
 
 ```text
 https://github.com/m0ba/OpenCine
-commit 02ee6a8ff453a79dee0cc6aa92597095a90d3a57
+commit de2e2e4affbd9d218bb296ccb95e46bf057ef41e
 ```
 
 对应本仓库 `opencine-pins.txt`。CI 通过 `scripts/checkout-opencine.sh` 获取这个固定提交。
