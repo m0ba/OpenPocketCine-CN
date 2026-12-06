@@ -19,6 +19,7 @@ import com.opencapture.opencine.dji.GimbalMoveEngine
 import com.opencapture.opencine.motion.GimbalWaypointSlot
 import com.opencapture.opencine.runtime.MonitorHDRDisplay
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -133,6 +134,43 @@ class AppModel(
     /** The live feeds: with the stream's clean-picture tap when this model streams. */
     internal val liveFeed: com.opencapture.opencine.appkitnative.MonitorLiveFeedIntegration
         get() = liveStream?.feed ?: com.opencapture.openpocketcine.feed.LiveFeed
+
+    @Volatile private var watchRelayNv21Sink: ((ByteArray, Int, Int) -> Unit)? = null
+    @Volatile private var watchRelayBitmapSink: ((Bitmap) -> Unit)? = null
+    @Volatile private var watchRelayDue: (() -> Boolean)? = null
+    private val watchRelayActive = mutableStateOf(false)
+
+    /** Installed by [com.opencapture.openpocketcine.watch.WatchRelayCoordinator]. */
+    internal fun installWatchRelayFrameSink(
+        due: () -> Boolean,
+        nv21: (ByteArray, Int, Int) -> Unit,
+        bitmap: (Bitmap) -> Unit,
+    ) {
+        watchRelayDue = due
+        watchRelayNv21Sink = nv21
+        watchRelayBitmapSink = bitmap
+        watchRelayActive.value = true
+    }
+
+    internal fun clearWatchRelayFrameSink() {
+        watchRelayDue = null
+        watchRelayNv21Sink = null
+        watchRelayBitmapSink = null
+        watchRelayActive.value = false
+    }
+
+    internal fun watchRelayWantsFrame(): Boolean = watchRelayActive.value
+
+    internal fun watchRelayFrameDue(): Boolean =
+        watchRelayDue?.invoke() == true
+
+    internal fun deliverWatchRelayNv21Frame(bytes: ByteArray, width: Int, height: Int) {
+        watchRelayNv21Sink?.invoke(bytes, width, height)
+    }
+
+    internal fun deliverWatchRelayBitmapFrame(bitmap: Bitmap) {
+        watchRelayBitmapSink?.invoke(bitmap)
+    }
 
     /**
      * Cameras and pairing through the shared OpenCine flow (SHELL-02): the DJI integration over

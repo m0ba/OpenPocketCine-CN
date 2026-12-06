@@ -3,13 +3,10 @@ package com.opencapture.openpocketcine.watch
 import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
-import android.os.Handler
-import android.os.Looper
-import android.view.PixelCopy
-import android.view.SurfaceView
-import android.view.TextureView
-import android.view.View
-import android.view.ViewGroup
+import android.graphics.ImageFormat
+import android.graphics.Rect
+import android.graphics.YuvImage
+import android.os.SystemClock
 import androidx.compose.runtime.mutableStateOf
 import com.opencapture.opencine.vocabulary.CameraStatus
 import com.opencapture.opencine.vocabulary.ConnectionPhase
@@ -28,9 +25,9 @@ import java.net.NetworkInterface
  * In-process watch relay.
  *
  * It deliberately does not use MediaProjection or AccessibilityService: status comes from the
- * real camera session, commands go through AppModel, and frames are copied from the live preview
- * surface. The relay can be disabled from the phone UI; when enabled it only serves while this
- * activity is in the foreground.
+ * real camera session, commands go through AppModel, and frames come from the live host's
+ * 320x180 face-readback tap. The relay can be disabled from the phone UI; when enabled it only
+ * serves while this activity is in the foreground.
  */
 class WatchRelayCoordinator(
     private val activity: Activity,
@@ -51,10 +48,10 @@ class WatchRelayCoordinator(
     private val _running = mutableStateOf(false)
     private val _status = mutableStateOf<WatchRelayStatus?>(null)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val frameCapture = WatchRelayFrameCapture(activity)
+    private val frameSource = WatchRelayFrameSink()
     private val server = WatchRelayServer(
         status = { currentStatus() },
-        jpeg = { frameCapture.latestJpeg() },
+        jpeg = { frameSource.latestJpeg() },
         command = ::handleCommand,
     )
     private var statusJob: Job? = null
@@ -84,7 +81,7 @@ class WatchRelayCoordinator(
         if (started) return
         started = true
         _running.value = true
-        frameCapture.start()
+        model.installWatchRelayFrameSink(frameSource::frameDue, frameSource::submitNv21, frameSource::submitBitmap)
         server.start()
         statusJob = scope.launch {
             model.session.status.collect { publishStatus() }
@@ -102,7 +99,8 @@ class WatchRelayCoordinator(
         statusJob = null
         phaseJob?.cancel()
         phaseJob = null
-        frameCapture.stop()
+        model.clearWatchRelayFrameSink()
+        frameSource.clear()
         server.stop()
         _running.value = false
         _status.value = null
@@ -110,6 +108,7 @@ class WatchRelayCoordinator(
 
     fun close() {
         stop()
+        frameSource.close()
         scope.cancel()
     }
 
@@ -186,120 +185,73 @@ data class WatchRelayStatus(
     val timecode: Long,
 )
 
-private class WatchRelayFrameCapture(private val activity: Activity) {
-    private val handler = Handler(Looper.getMainLooper())
-    private var running = false
-    private var capturing = false
+private class WatchRelayFrameSink : AutoCloseable {
+    private val lock = Any()
+    private val encoderScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    @Volatile
-    private var latest: ByteArray? = null
+    @Volatile private var latest: ByteArray? = null
+    private var lastAcceptedAt = 0L
 
-    private val tick = object : Runnable {
-        override fun run() {
-            if (!running) return
-            capture()
-            handler.postDelayed(this, WatchRelayCoordinator.FRAME_INTERVAL_MS)
+    /** Called by the live feed pump on the main thread; false keeps GPU readback idle. */
+    fun frameDue(): Boolean = synchronized(lock) {
+        SystemClock.elapsedRealtime() - lastAcceptedAt >= WatchRelayCoordinator.FRAME_INTERVAL_MS
+    }
+
+    fun submitNv21(bytes: ByteArray, width: Int, height: Int) {
+        if (!accept()) return
+        val copy = bytes.copyOf()
+        encoderScope.launch {
+            val jpeg = encodeNv21(copy, width, height)
+            if (jpeg != null) latest = jpeg
         }
     }
 
-    fun start() {
-        if (running) return
-        running = true
-        handler.post(tick)
-    }
-
-    fun stop() {
-        running = false
-        handler.removeCallbacks(tick)
-        capturing = false
-        latest = null
+    fun submitBitmap(bitmap: Bitmap) {
+        if (!accept()) return
+        val copy = bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: return
+        encoderScope.launch {
+            try {
+                val output = ByteArrayOutputStream()
+                copy.compress(Bitmap.CompressFormat.JPEG, 58, output)
+                val bytes = output.toByteArray()
+                if (bytes.isNotEmpty()) latest = bytes
+            } finally {
+                copy.recycle()
+            }
+        }
     }
 
     fun latestJpeg(): ByteArray? = latest
 
-    private fun capture() {
-        if (capturing || activity.isFinishing) return
-        val view = largestSurface(activity.window.decorView) ?: return
-        when (view) {
-            is SurfaceView -> {
-                if (view.width <= 0 || view.height <= 0 || !view.holder.surface.isValid) return
-                val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-                capturing = true
-                try {
-                    PixelCopy.request(view, bitmap, { result ->
-                        capturing = false
-                        if (result == PixelCopy.SUCCESS && running) finish(bitmap) else bitmap.recycle()
-                    }, handler)
-                } catch (_: Exception) {
-                    capturing = false
-                    bitmap.recycle()
-                }
-            }
-            is TextureView -> {
-                if (!view.isAvailable || view.width <= 0 || view.height <= 0) return
-                val bitmap = try { view.getBitmap(view.width, view.height) } catch (_: Exception) { null }
-                    ?: return
-                finish(bitmap)
-            }
+    fun clear() {
+        synchronized(lock) {
+            lastAcceptedAt = 0L
+            latest = null
         }
     }
 
-    private fun finish(source: Bitmap) {
-        if (!running || source.width <= 0 || source.height <= 0) {
-            source.recycle()
-            return
-        }
-        try {
-            val cropped = centerCrop16x9(source)
-            val scaled = Bitmap.createScaledBitmap(cropped, 320, 180, true)
+    override fun close() {
+        clear()
+        encoderScope.cancel()
+    }
+
+    private fun accept(): Boolean = synchronized(lock) {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastAcceptedAt < WatchRelayCoordinator.FRAME_INTERVAL_MS) return false
+        lastAcceptedAt = now
+        true
+    }
+
+    private fun encodeNv21(bytes: ByteArray, width: Int, height: Int): ByteArray? {
+        if (width <= 0 || height <= 0 || bytes.size < width * height * 3 / 2) return null
+        return try {
             val output = ByteArrayOutputStream()
-            scaled.compress(Bitmap.CompressFormat.JPEG, 58, output)
-            val bytes = output.toByteArray()
-            if (bytes.isNotEmpty()) latest = bytes
-            if (scaled !== cropped) scaled.recycle()
-            cropped.recycle()
+            YuvImage(bytes, ImageFormat.NV21, width, height, null)
+                .compressToJpeg(Rect(0, 0, width, height), 58, output)
+            output.toByteArray().takeIf { it.isNotEmpty() }
         } catch (_: Exception) {
-            // A transient Surface/Bitmap failure must not take down the camera UI.
-        } finally {
-            source.recycle()
+            null
         }
-    }
-
-    private fun centerCrop16x9(source: Bitmap): Bitmap {
-        val target = 16f / 9f
-        val ratio = source.width.toFloat() / source.height.toFloat()
-        val width: Int
-        val height: Int
-        if (ratio > target) {
-            height = source.height
-            width = (height * target).toInt().coerceAtLeast(1)
-        } else {
-            width = source.width
-            height = (width / target).toInt().coerceAtLeast(1)
-        }
-        val x = (source.width - width) / 2
-        val y = (source.height - height) / 2
-        return Bitmap.createBitmap(source, x, y, width, height)
-    }
-
-    private fun largestSurface(root: View): View? {
-        var best: View? = null
-        var bestArea = 0
-        fun visit(view: View) {
-            if (view.visibility != View.VISIBLE) return
-            if ((view is SurfaceView || view is TextureView) && view.width > 0 && view.height > 0) {
-                val area = view.width * view.height
-                if (area > bestArea) {
-                    best = view
-                    bestArea = area
-                }
-            }
-            if (view is ViewGroup) {
-                for (index in 0 until view.childCount) visit(view.getChildAt(index))
-            }
-        }
-        visit(root)
-        return best
     }
 }
 

@@ -33,6 +33,7 @@
 - [x] `/ping`
 - [x] `/status` 接入真实相机状态
 - [x] `/frame_small.jpg` 接入 2 秒节流抓帧
+- [x] 移除手表预览 PixelCopy 抓屏，改用 Live Feed 320×180 NV21 采样（修复界面闪烁）
 - [x] `/command` 接入 `pressShutter()`
 - [x] `/command` 接入 Photo/Video 模式切换
 - [x] 核对 Pocket 4 Photo/Video raw 值（Photo `0x17`、Video `0x01`）
@@ -79,7 +80,11 @@
 - [x] Release workflow 构建通过（run `47627081592`）
 - [x] 最终版 Pre-release `cn-v0.1.1` 的 APK/RPK/SHA256 已上传并验证
 - [x] `cn-v0.1.2` Release 构建通过，包含 Android 新图标和 Watch 0.4.8
+- [x] `cn-v0.1.3` Release 构建通过，包含 Watch 0.4.9 屏幕常亮
 - [x] `cn-v0.1.2` APK/RPK/SHA256 已上传并验证
+- [x] `cn-v0.1.3` APK/RPK/SHA256 已上传并验证
+- [x] 最终 APK SHA256 `e3f3822b866b7c2df6c1701b0ad52fab82310978d0989af9e1b5d01b66aa2204`
+- [x] 最终 RPK SHA256 `2b2865894a66d90600269277283e875356209d23bae1759602926489ac2f477e`
 - [x] GitHub asset digest 与 `SHA256SUMS.txt` 一致
 
 ## M5 真机验收
@@ -99,7 +104,7 @@
 - [x] Photo/Video 模式切换可用（状态 photo=true/false 往返验证）
 - [x] 操作模式按钮可用（用户真机确认功能正常）
 - [ ] 连续运行 30 分钟不重启
-- [ ] 中文主流程完整
+- [ ] 中文主流程完整（OpenCine 共享 UI 仍为英文，待继续）
 - [ ] 小白教程从零可完成
 
 ## 已知限制

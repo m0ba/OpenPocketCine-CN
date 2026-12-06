@@ -79,7 +79,7 @@ cn-integration
 - [x] 中文安装、排错和方案文档初稿；
 - [x] Android 最新代码 Actions 编译确认；
 - [x] Pre-release 中 APK/RPK/SHA256 可下载确认；
-- [x] 测试包 `cn-v0.1.2` 已生成；
+- [x] 测试包 `cn-v0.1.3` 已生成；
 - [x] Xiaomi 14 真机安装确认；
 - [x] Watch S3 真机安装确认；
 - [x] Android 已连接 HaoPocket4pro 并返回真实相机画面；
@@ -233,20 +233,20 @@ PONG
 
 ### 4.4 画面抓取
 
-当前实现从 Activity 的可见 View 树中寻找面积最大的 `SurfaceView` 或 `TextureView`，使用 `PixelCopy` 或 `TextureView.getBitmap()` 抓取，再：
+当前实现从 OpenCine Live Feed 的 320×180 NV21 face tap 取帧：
 
-1. 居中裁切为 16:9；
-2. 缩放到 320 × 180；
-3. 压缩为 JPEG；
-4. 缓存为最新帧供 HTTP 线程读取。
+1. Live View 主画面已经由 Vulkan/GLES 渲染；
+2. `FaceFramePump` 在 Relay 开启时按需请求 320×180 NV21；
+3. Android 端把 NV21 复制到后台线程，使用 `YuvImage` 压缩为 JPEG；
+4. 缓存最新 JPEG 供 HTTP 线程读取。
 
 约束：
 
-- 只在主线程发起抓取；
-- 上一次抓取未结束时跳过本次；
-- 抓帧固定 2 秒，不因 `/frame_small.jpg` 请求频率提高而加速；
+- 不抓取手机 UI，不使用 `SurfaceView` PixelCopy；
+- 抓帧固定 2 秒；FaceFramePump 可以更高频请求，但 Relay sink 只接受每 2 秒一帧；
+- JPEG 编码在 `Dispatchers.Default`，不阻塞相机 UI 线程；
 - 断开或关闭 Relay 时清空缓存帧；
-- 不抓取手机 UI，只取面积最大的视频 Surface。
+- 该路径避免 PixelCopy 与 Compose/SurfaceView 合成器抢帧造成的全屏闪烁。
 
 ### 4.5 命令处理
 
@@ -450,7 +450,7 @@ Actions → Build Android Debug APK → Run workflow → cn-integration
 触发方式：在 Actions 页面手动运行 `Build Test Release`，填写测试 tag，例如：
 
 ```text
-cn-v0.1.2
+cn-v0.1.3
 ```
 
 Release workflow 只使用手动 dispatch，避免 Action 自己创建 tag 后再次触发同一 workflow。
