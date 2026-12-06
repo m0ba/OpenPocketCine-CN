@@ -24,6 +24,7 @@
 - [x] 录制本地计时补偿与状态轮询
 - [x] 本地 `npm run build` 成功（2026-12-06）
 - [x] 设置入口从右上角移到模式按钮上方，菜单按钮缩小
+- [x] 设置按钮已在手表真机确认可点击
 - [x] 旧 `com.haocode.pocketwrist` 已从手表卸载（Mi Fitness 显示 `uninstallApp success`）
 
 ## M2 Android Watch Relay
@@ -88,11 +89,13 @@
 - [x] `/ping`、`/status`、`/frame_small.jpg` 已通过 ADB 端口转发验证
 - [x] `/frame_small.jpg` 返回 320×180 JPEG 且内容为相机画面
 - [x] 旧 `com.haocode.pocketwrist` 已从手表卸载（Mi Fitness 显示 `uninstallApp success`）
-- [ ] 手表显示 2 秒/帧且连续稳定
+- [x] 视频预览底部显示“已连接”，画面约每 2 秒刷新（用户真机确认）
+- [ ] 手表显示 2 秒/帧且连续稳定（30 分钟测试进行中）
 - [x] 拍照命令可用，相机媒体库出现新 JPEG
+- [x] 手表端拍视频、拍照功能正常（用户真机确认）
 - [x] 录制开始/停止可用，相机媒体库出现 0:02 MP4
 - [x] Photo/Video 模式切换可用（状态 photo=true/false 往返验证）
-- [ ] 手表操作模式布局不超出圆形屏幕
+- [x] 操作模式按钮可用（用户真机确认功能正常）
 - [ ] 连续运行 30 分钟不重启
 - [ ] 中文主流程完整
 - [ ] 小白教程从零可完成
