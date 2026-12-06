@@ -25,7 +25,7 @@
 
 ```text
 https://github.com/m0ba/OpenCine
-commit 592a9c058d047d471fd1bb69b394b97d2615f83c
+commit 2676a801fc42908293b02768cf4420027609d320
 ```
 
 对应本仓库 `opencine-pins.txt`。CI 通过 `scripts/checkout-opencine.sh` 获取这个固定提交。
@@ -36,12 +36,12 @@ ISO、WB、AF-S、AF-C、REC、LUT、H.264、H.265、HEVC、Rec.709、D-Log、D-
 
 ## 构建验证
 
-`cn-v0.1.13` 的 Android APK、Watch RPK 和 Release 打包已在 GitHub Actions 全部通过。
+`cn-v0.1.14` 的 Android APK、Watch RPK 和 Release 打包已在 GitHub Actions 全部通过。
 
 ```text
-run: 47660547076
-APK SHA256: 20756d05fa23aa95f543be9fec87288b9eca17c4a7bfd02ee9694d22f3c214f4
-RPK SHA256: 206c8b48c8ed998439ba7eb3a879bcb3883fd42544dc45ef26391e1972d129fd
+run: 47664181330
+APK SHA256: b4bf97cace0c39874579af2095f6f87b289a7a4753b02f73ec292f870d147951
+RPK SHA256: 199e6b9cbd3bf01a2f5cba7db4fb2d320e72bbafafef6e9acd4fdb82ccbe6673
 ```
 
 ## 当前未完成
@@ -49,6 +49,6 @@ RPK SHA256: 206c8b48c8ed998439ba7eb3a879bcb3883fd42544dc45ef26391e1972d129fd
 - 少量低频辅助页面和无障碍描述仍待继续审计；
 - 个别第三方或协议名称按惯例保留英文；
 - 中文截图和安装图尚未生成；
-- `cn-v0.1.13` 尚未完成安装后的最终真机回归。
+- `cn-v0.1.14` 已安装并通过用户真机验收；手表端继续使用已验收的 0.4.9。
 
 真机回归前不能把上述项目标记为全部完成。

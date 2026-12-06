@@ -60,7 +60,7 @@
 - [x] Watch 端 `npm test` 源码协议检查通过
 - [ ] OpenPocketCine 主界面全量汉化
 - [x] OpenCine 共享 UI 主流程汉化（fork commit `13dc7d3d3a243ad3bb32c988cde719cef14b37d1`）
-- [x] OpenCine 七个设置分页及帮助正文汉化（fork commit `592a9c058d047d471fd1bb69b394b97d2615f83c`）
+- [x] OpenCine 七个设置分页及帮助正文汉化（fork commit `2676a801fc42908293b02768cf4420027609d320`）
 - [x] 拍摄/媒体列表、回放、相机连接与配网页主要文案汉化
 - [x] “手表遥控”加入操作设置，位于“链路”之后
 - [x] 问题报告、诊断中心主界面汉化
@@ -97,11 +97,12 @@
 - [x] 0.1.7 RPK SHA256 `f874127632ba5ede838746b11327d56166ee841f54841ec6f5b3e255238ac061`
 - [x] GitHub asset digest 与 `SHA256SUMS.txt` 一致
 - [x] `cn-v0.1.10`–`cn-v0.1.13` 迭代构建通过，修复手表分页、链路状态、直播卡片、显示页和媒体页遗漏
-- [x] `cn-v0.1.13` 完整 Actions 构建通过（run `47660547076`，Android/Watch/Release 均成功）
-- [x] `cn-v0.1.13` APK/RPK/SHA256 已上传
-- [x] `cn-v0.1.13` APK SHA256 `20756d05fa23aa95f543be9fec87288b9eca17c4a7bfd02ee9694d22f3c214f4`
-- [x] `cn-v0.1.13` RPK SHA256 `206c8b48c8ed998439ba7eb3a879bcb3883fd42544dc45ef26391e1972d129fd`
-- [x] `cn-v0.1.13` 构建日志确认使用固定 OpenCine `592a9c05`，Gradle `BUILD SUCCESSFUL`
+- [x] `cn-v0.1.14` 完整 Actions 构建通过（run `47664181330`，Android/Watch/Release 均成功）
+- [x] `cn-v0.1.14` APK/RPK/SHA256 已上传
+- [x] `cn-v0.1.14` APK SHA256 `b4bf97cace0c39874579af2095f6f87b289a7a4753b02f73ec292f870d147951`
+- [x] `cn-v0.1.14` RPK SHA256 `199e6b9cbd3bf01a2f5cba7db4fb2d320e72bbafafef6e9acd4fdb82ccbe6673`
+- [x] `cn-v0.1.14` 构建日志确认使用固定 OpenCine `2676a801`，Gradle `BUILD SUCCESSFUL`
+- [x] `cn-v0.1.14` 已安装到 Xiaomi 14 并通过用户真机验收
 - [x] APK 完整下载后的 SHA256 与 GitHub Release digest 一致
 
 ## M5 真机验收
