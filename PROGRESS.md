@@ -60,7 +60,7 @@
 - [x] Watch 端 `npm test` 源码协议检查通过
 - [ ] OpenPocketCine 主界面全量汉化
 - [x] OpenCine 共享 UI 主流程汉化（fork commit `13dc7d3d3a243ad3bb32c988cde719cef14b37d1`）
-- [x] OpenCine 七个设置分页及帮助正文汉化（fork commit `97d6408db69c2dc2b19689b671e388e700ca5bbf`）
+- [x] OpenCine 七个设置分页及帮助正文汉化（fork commit `592a9c058d047d471fd1bb69b394b97d2615f83c`）
 - [x] 拍摄/媒体列表、回放、相机连接与配网页主要文案汉化
 - [x] “手表遥控”加入操作设置，位于“链路”之后
 - [x] 问题报告、诊断中心主界面汉化
@@ -96,11 +96,13 @@
 - [x] 0.1.7 APK SHA256 `8a94386a1f182a5406a18949e582eea0295330d59d0faec0d230873f76a98450`
 - [x] 0.1.7 RPK SHA256 `f874127632ba5ede838746b11327d56166ee841f54841ec6f5b3e255238ac061`
 - [x] GitHub asset digest 与 `SHA256SUMS.txt` 一致
-- [x] `cn-v0.1.9` 完整 Actions 构建通过（run `47649209195`，Android/Watch/Release 均成功）
-- [x] `cn-v0.1.9` APK/RPK/SHA256 已上传
-- [x] `cn-v0.1.9` APK SHA256 `ce7990dc517476b11e62b44aa236b2126fbbaaf072e46a1b745b012d0ae50ca2`
-- [x] `cn-v0.1.9` RPK SHA256 `4d4a1edf75ce76bcb8c1ecc7e42a336bc056670b90d34029cd02c3e5cf3ee3e7`
-- [x] `cn-v0.1.9` 构建日志确认使用固定 OpenCine `97d6408d`，Gradle `BUILD SUCCESSFUL`
+- [x] `cn-v0.1.10`–`cn-v0.1.13` 迭代构建通过，修复手表分页、链路状态、直播卡片、显示页和媒体页遗漏
+- [x] `cn-v0.1.13` 完整 Actions 构建通过（run `47660547076`，Android/Watch/Release 均成功）
+- [x] `cn-v0.1.13` APK/RPK/SHA256 已上传
+- [x] `cn-v0.1.13` APK SHA256 `20756d05fa23aa95f543be9fec87288b9eca17c4a7bfd02ee9694d22f3c214f4`
+- [x] `cn-v0.1.13` RPK SHA256 `206c8b48c8ed998439ba7eb3a879bcb3883fd42544dc45ef26391e1972d129fd`
+- [x] `cn-v0.1.13` 构建日志确认使用固定 OpenCine `592a9c05`，Gradle `BUILD SUCCESSFUL`
+- [x] APK 完整下载后的 SHA256 与 GitHub Release digest 一致
 
 ## M5 真机验收
 
@@ -120,9 +122,19 @@
 - [x] 操作模式按钮可用（用户真机确认功能正常）
 - [x] 连续运行 30 分钟不重启（用户真机确认）
 - [x] 中文主流程（OpenCine 主界面、配对和设置）
-- [x] OpenCine 七个设置分页、媒体页、连接页、诊断/报告和权限主界面主要文案已由固定提交 `97d6408d` 提供
-- [ ] `cn-v0.1.9` 真机验证汉化、手表遥控分页及界面闪烁
-- [ ] 少量低频辅助页面和无障碍描述全量审计
+- [x] v0.1.9 真机确认“手表遥控”页存在，`/ping` 返回 `PONG`
+- [x] v0.1.10 真机确认“手表遥控”位于“链路”后，设置内容全部中文
+- [x] 链路页 `Link Health`、`Not connected`、`Processing`、`Feed Upscaler` 等遗漏已修复
+- [x] 分享页直播卡片、服务说明、按钮和权限提示已汉化
+- [x] 监看辅助页的灵敏度、颜色、档位和帮助正文已汉化
+- [x] 控制页的云台摇杆左右选项及主要提示已汉化
+- [x] 显示页的自动对焦框、纯净视图保留项和说明已汉化
+- [x] 媒体页的条目计数、排序、网格/列表视图和缩略图说明已汉化
+- [x] 设置页连续 5 张截图像素差分为 `0.000%`，未观察到界面闪烁
+- [x] 相机真机连接成功，手表中继状态返回 `connected:true`
+- [x] `/frame_small.jpg` 返回 320×180 JPEG
+- [ ] `cn-v0.1.13` 安装到手机并完成最终页面回归
+- [ ] 最终实时画面连续运行/重启检查
 - [ ] 小白教程从零可完成
 
 ## 已知限制
