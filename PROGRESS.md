@@ -83,10 +83,14 @@
 - [x] 最终版 Pre-release `cn-v0.1.1` 的 APK/RPK/SHA256 已上传并验证
 - [x] `cn-v0.1.2` Release 构建通过，包含 Android 新图标和 Watch 0.4.8
 - [x] `cn-v0.1.3` Release 构建通过，包含 Watch 0.4.9 屏幕常亮
+- [x] `cn-v0.1.7` Release 构建通过，包含中文主界面和 PixelCopy 闪烁修复
 - [x] `cn-v0.1.2` APK/RPK/SHA256 已上传并验证
 - [x] `cn-v0.1.3` APK/RPK/SHA256 已上传并验证
+- [x] `cn-v0.1.7` APK/RPK/SHA256 已上传并验证
 - [x] 最终 APK SHA256 `e3f3822b866b7c2df6c1701b0ad52fab82310978d0989af9e1b5d01b66aa2204`
 - [x] 最终 RPK SHA256 `2b2865894a66d90600269277283e875356209d23bae1759602926489ac2f477e`
+- [x] 0.1.7 APK SHA256 `8a94386a1f182a5406a18949e582eea0295330d59d0faec0d230873f76a98450`
+- [x] 0.1.7 RPK SHA256 `f874127632ba5ede838746b11327d56166ee841f54841ec6f5b3e255238ac061`
 - [x] GitHub asset digest 与 `SHA256SUMS.txt` 一致
 
 ## M5 真机验收
@@ -99,15 +103,16 @@
 - [x] 旧 `com.haocode.pocketwrist` 已从手表卸载（Mi Fitness 显示 `uninstallApp success`）
 - [x] 视频预览底部显示“已连接”，画面约每 2 秒刷新（用户真机确认）
 - [x] 视频预览已确认连接并约 2 秒刷新
-- [ ] 手表保持预览 30 分钟不重启（0.4.9 屏幕常亮测试进行中）
+- [x] 手表保持预览 30 分钟不重启（用户真机确认）
 - [x] 拍照命令可用，相机媒体库出现新 JPEG
 - [x] 手表端拍视频、拍照功能正常（用户真机确认）
 - [x] 录制开始/停止可用，相机媒体库出现 0:02 MP4
 - [x] Photo/Video 模式切换可用（状态 photo=true/false 往返验证）
 - [x] 操作模式按钮可用（用户真机确认功能正常）
-- [ ] 连续运行 30 分钟不重启
+- [x] 连续运行 30 分钟不重启（用户真机确认）
 - [x] 中文主流程（OpenCine 主界面、配对和设置）
 - [ ] OpenCine 深层工具和帮助正文全量汉化
+- [ ] 0.1.7 真机验证 PixelCopy 闪烁已消失
 - [ ] 小白教程从零可完成
 
 ## 已知限制

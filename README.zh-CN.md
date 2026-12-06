@@ -19,7 +19,7 @@ Pocket 4 / 4 Pro 是本版重点验证机型；Pocket 3/Nano 的 Photo 模式 ra
 
 ## 下载和安装
 
-1. 打开 [cn-v0.1.3 测试版 Release](https://github.com/m0ba/OpenPocketCine-CN/releases/tag/cn-v0.1.3)；
+1. 打开 [cn-v0.1.7 测试版 Release](https://github.com/m0ba/OpenPocketCine-CN/releases/tag/cn-v0.1.7)；
 2. 下载 `app-debug.apk` 和 Watch debug RPK；
 3. Android：允许未知来源后直接安装 APK；
 4. Watch：使用手机上的 Third App Support / 调试页侧载 RPK；

@@ -79,13 +79,13 @@ cn-integration
 - [x] 中文安装、排错和方案文档初稿；
 - [x] Android 最新代码 Actions 编译确认；
 - [x] Pre-release 中 APK/RPK/SHA256 可下载确认；
-- [x] 测试包 `cn-v0.1.3` 已生成；
+- [x] 测试包 `cn-v0.1.7` 已生成；
 - [x] Xiaomi 14 真机安装确认；
 - [x] Watch S3 真机安装确认；
 - [x] Android 已连接 HaoPocket4pro 并返回真实相机画面；
 - [x] `/ping`、`/status`、`/frame_small.jpg` 真机验证通过。
 - [x] 拍照、录制、模式切换真机确认；
-- [ ] 连续运行 30 分钟确认；
+- [x] 连续运行 30 分钟确认（用户真机确认）；
 - [ ] OpenCine 共享 UI 全量汉化确认（独立工作包）。
 
 > 当前最重要的风险不是“能不能编译”，而是相机固件差异、手机到手表网络是否互通、以及 Watch 端 JPEG 刷新稳定性。最终完成标准以真机测试为准。
@@ -450,7 +450,7 @@ Actions → Build Android Debug APK → Run workflow → cn-integration
 触发方式：在 Actions 页面手动运行 `Build Test Release`，填写测试 tag，例如：
 
 ```text
-cn-v0.1.3
+cn-v0.1.7
 ```
 
 Release workflow 只使用手动 dispatch，避免 Action 自己创建 tag 后再次触发同一 workflow。
@@ -558,7 +558,7 @@ sha256sum -c SHA256SUMS.txt
 - [ ] 切换 Photo/Video；
 - [ ] 手机 IP 变化后重新配置；
 - [ ] 断开 Wi-Fi 后重连；
-- [ ] 连续运行 30 分钟不重启。
+- [x] 连续运行 30 分钟不重启（用户真机确认）。
 
 ---
 
@@ -648,7 +648,7 @@ sha256sum -c SHA256SUMS.txt
 - [ ] 拍照；
 - [ ] 录制开始/停止；
 - [ ] 模式切换；
-- [ ] 30 分钟稳定。
+- [x] 30 分钟稳定（用户真机确认）。
 
 ### M5 汉化完善
 
