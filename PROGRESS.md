@@ -60,11 +60,12 @@
 - [x] Watch 端 `npm test` 源码协议检查通过
 - [ ] OpenPocketCine 主界面全量汉化
 - [x] OpenCine 共享 UI 主流程汉化（fork commit `13dc7d3d3a243ad3bb32c988cde719cef14b37d1`）
-- [x] OpenCine 七个设置分页及帮助正文汉化（fork commit `13ea5a067f6c41576818fcf417a13df86e62dd60`）
+- [x] OpenCine 七个设置分页及帮助正文汉化（fork commit `97d6408db69c2dc2b19689b671e388e700ca5bbf`）
 - [x] 拍摄/媒体列表、回放、相机连接与配网页主要文案汉化
 - [x] “手表遥控”加入操作设置，位于“链路”之后
-- [ ] 诊断、问题报告等低频辅助页面全量汉化
-- [ ] 错误、权限、录制确认全量汉化
+- [x] 问题报告、诊断中心主界面汉化
+- [x] 权限、配对、录制确认及主要错误提示汉化
+- [ ] 少量低频辅助页面和无障碍描述继续全量审计
 - [ ] 中文截图
 
 > 共享 UI 的 600 余处字符串位于固定版本的 OpenCine 兄弟仓库，应通过 `OpenCine-CN` 分支和 pin 更新完成，不能在本仓库直接伪造“已汉化”。
@@ -95,10 +96,11 @@
 - [x] 0.1.7 APK SHA256 `8a94386a1f182a5406a18949e582eea0295330d59d0faec0d230873f76a98450`
 - [x] 0.1.7 RPK SHA256 `f874127632ba5ede838746b11327d56166ee841f54841ec6f5b3e255238ac061`
 - [x] GitHub asset digest 与 `SHA256SUMS.txt` 一致
-- [x] `cn-v0.1.8` 完整 Actions 构建通过（run `47647416710`，Android/Watch/Release 均成功）
-- [x] `cn-v0.1.8` APK/RPK/SHA256 已上传
-- [x] `cn-v0.1.8` APK SHA256 `641b0020d2f1856147345e88d2153c09c1eb2ae77655b9c514099dd4e89c8e85`
-- [x] `cn-v0.1.8` RPK SHA256 `2546e6b43041a29ec1c11431ac7dc0e21d6e3d35ef7866850d76d1c0b6f70e86`
+- [x] `cn-v0.1.9` 完整 Actions 构建通过（run `47649209195`，Android/Watch/Release 均成功）
+- [x] `cn-v0.1.9` APK/RPK/SHA256 已上传
+- [x] `cn-v0.1.9` APK SHA256 `ce7990dc517476b11e62b44aa236b2126fbbaaf072e46a1b745b012d0ae50ca2`
+- [x] `cn-v0.1.9` RPK SHA256 `4d4a1edf75ce76bcb8c1ecc7e42a336bc056670b90d34029cd02c3e5cf3ee3e7`
+- [x] `cn-v0.1.9` 构建日志确认使用固定 OpenCine `97d6408d`，Gradle `BUILD SUCCESSFUL`
 
 ## M5 真机验收
 
@@ -118,9 +120,9 @@
 - [x] 操作模式按钮可用（用户真机确认功能正常）
 - [x] 连续运行 30 分钟不重启（用户真机确认）
 - [x] 中文主流程（OpenCine 主界面、配对和设置）
-- [x] OpenCine 七个设置分页、媒体页和连接页主要文案已由固定提交 `13ea5a06` 提供
-- [ ] `cn-v0.1.8` 真机验证汉化、手表遥控分页及界面闪烁
-- [ ] 低频诊断/报告页面全量汉化
+- [x] OpenCine 七个设置分页、媒体页、连接页、诊断/报告和权限主界面主要文案已由固定提交 `97d6408d` 提供
+- [ ] `cn-v0.1.9` 真机验证汉化、手表遥控分页及界面闪烁
+- [ ] 少量低频辅助页面和无障碍描述全量审计
 - [ ] 小白教程从零可完成
 
 ## 已知限制

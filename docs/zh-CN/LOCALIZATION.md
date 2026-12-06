@@ -25,7 +25,7 @@
 
 ```text
 https://github.com/m0ba/OpenCine
-commit 13ea5a067f6c41576818fcf417a13df86e62dd60
+commit 97d6408db69c2dc2b19689b671e388e700ca5bbf
 ```
 
 对应本仓库 `opencine-pins.txt`。CI 通过 `scripts/checkout-opencine.sh` 获取这个固定提交。
@@ -36,19 +36,19 @@ ISO、WB、AF-S、AF-C、REC、LUT、H.264、H.265、HEVC、Rec.709、D-Log、D-
 
 ## 构建验证
 
-`cn-v0.1.8` 的 Android APK、Watch RPK 和 Release 打包已在 GitHub Actions 全部通过。
+`cn-v0.1.9` 的 Android APK、Watch RPK 和 Release 打包已在 GitHub Actions 全部通过。
 
 ```text
-run: 47647416710
-APK SHA256: 641b0020d2f1856147345e88d2153c09c1eb2ae77655b9c514099dd4e89c8e85
-RPK SHA256: 2546e6b43041a29ec1c11431ac7dc0e21d6e3d35ef7866850d76d1c0b6f70e86
+run: 47649209195
+APK SHA256: ce7990dc517476b11e62b44aa236b2126fbbaaf072e46a1b745b012d0ae50ca2
+RPK SHA256: 4d4a1edf75ce76bcb8c1ecc7e42a336bc056670b90d34029cd02c3e5cf3ee3e7
 ```
 
 ## 当前未完成
 
-- 诊断、问题报告等低频辅助页面尚未全量汉化；
-- 错误、权限、录制确认仍有少量低频文案待继续审计；
+- 少量低频辅助页面和无障碍描述仍待继续审计；
+- 个别第三方或协议名称按惯例保留英文；
 - 中文截图和安装图尚未生成；
-- `cn-v0.1.8` 尚未进行手机/手表真机回归。
+- `cn-v0.1.9` 尚未进行手机/手表真机回归。
 
 真机回归前不能把上述项目标记为全部完成。
