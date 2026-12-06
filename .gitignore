@@ -12,3 +12,7 @@ Apps/Android/local.properties
 # local temporary tooling
 /tmp/
 /.secrets/
+
+# Python installer
+__pycache__/
+*.pyc

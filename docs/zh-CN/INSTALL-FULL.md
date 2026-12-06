@@ -120,6 +120,32 @@ http://手机IP:8765/frame_small.jpg
 
 ## 四、安装 Watch RPK
 
+### 推荐：AI / 电脑一键安装
+
+前提：
+
+- 手机通过 USB 连接电脑并保持解锁；
+- 打开 USB 调试、USB 调试（安全设置）和 USB 安装；
+- Mi Fitness 已连接手表；
+- `adb devices` 能看到状态为 `device`；
+- 电脑有 Python 3。
+
+```bash
+./scripts/install-watch-rpk.sh --remove-pocketwrist
+```
+
+脚本会自动下载最新 RPK、校验 SHA256、启动 Third App Support、输入包名、选择 RPK，并尝试确认安装结果。
+
+可直接交给 AI 的提示词：
+
+```text
+请在 OpenPocketCine-CN 仓库运行 ./scripts/install-watch-rpk.sh --remove-pocketwrist。它会通过 ADB 安装最新手表 RPK；不要修改手机其他数据。完成后告诉我是否成功，以及手表应用列表中是否出现“OpenPocketCine 手表遥控”。
+```
+
+如果脚本提示无法自动确认，再按下面的手动步骤检查。
+
+### 手动安装
+
 不同系统版本的入口名称可能略有差异，常见路径是：
 
 - Mi Fitness 的第三方应用 / Quick App 调试页；

@@ -11,7 +11,37 @@
 
 > 只有从源码自行构建时才需要 Node.js、Android SDK/ADB 和 `xiaomi-band-development`。普通安装不需要 Android Studio。
 
-## 安装预构建 RPK
+## AI / 电脑一键安装（推荐）
+
+前提：
+
+- 手机已通过 USB 连接电脑；
+- 已打开 USB 调试、USB 调试（安全设置）、USB 安装；
+- Mi Fitness 已和 Watch S3 正常连接；
+- `adb devices` 显示手机状态为 `device`；
+- 电脑装有 Python 3。
+
+在仓库根目录运行：
+
+```bash
+./scripts/install-watch-rpk.sh --remove-pocketwrist
+```
+
+脚本会自动下载并校验最新 RPK、启动 Mi Fitness 隐藏调试页、输入包名、选择 RPK 并等待结果。
+
+只检查环境：
+
+```bash
+./scripts/install-watch-rpk.sh --dry-run
+```
+
+给 AI 的提示词：
+
+```text
+请进入 OpenPocketCine-CN 仓库，运行 ./scripts/install-watch-rpk.sh --remove-pocketwrist，自动检查 ADB、Mi Fitness 和 Xiaomi Watch S3，下载并校验最新 RPK，然后安装手表端。不要修改手机中的其他数据。安装结束后明确告诉我是否成功。
+```
+
+## 手动安装预构建 RPK
 
 从 [最新 Release](https://github.com/m0ba/OpenPocketCine-CN/releases/latest) 下载 `.rpk`，不需要自行构建。
 

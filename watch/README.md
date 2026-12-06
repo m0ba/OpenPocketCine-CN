@@ -17,6 +17,18 @@ dist/com.opencapture.openpocketcine.watch.debug.<version>.rpk
 
 ## 安装
 
+### AI / 电脑一键安装（推荐）
+
+手机打开 USB 调试、USB 调试（安全设置）和 USB 安装，保持解锁并连接电脑，然后在仓库根目录运行：
+
+```bash
+./scripts/install-watch-rpk.sh --remove-pocketwrist
+```
+
+脚本会自动下载并校验最新 RPK、启动 Mi Fitness 隐藏调试页、输入包名、选择 RPK 并等待安装结果。
+
+### 手动安装
+
 个人测试版使用 Vela 工具链默认 debug 签名，通过 Mi Fitness 的 Third App Support 调试页侧载安装。
 
 详细步骤见仓库根目录 `docs/zh-CN/install-watch.md`。

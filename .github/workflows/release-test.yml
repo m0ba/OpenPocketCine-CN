@@ -17,6 +17,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: 测试手表一键安装器
+        run: |
+          bash -n scripts/install-watch-rpk.sh
+          python3 -m unittest discover -s tools/watch-installer -p 'test_*.py'
+          ./scripts/install-watch-rpk.sh --help >/dev/null
       - uses: actions/setup-node@v4
         with:
           node-version: "20"

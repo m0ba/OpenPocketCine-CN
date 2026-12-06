@@ -63,7 +63,7 @@
 1. 打开 [最新 Release](https://github.com/m0ba/OpenPocketCine-CN/releases/latest)。
 2. 下载 `app-debug.apk`、手表 `.rpk` 和 `SHA256SUMS.txt`。
 3. 在 Xiaomi 14 上安装 APK。
-4. 通过 Mi Fitness 的 Third App Support / 调试页安装 RPK。
+4. 推荐把手机插到电脑上，让 AI 运行一键手表安装脚本；也可以使用 Mi Fitness Third App Support 手动安装。
 5. 打开相机，退出附近手机上的 DJI Mimo，并关闭 DJI Frame Tap。
 6. 在手机 App 中连接相机。
 7. 打开“操作设置”→“手表遥控”，开启 Relay 并复制服务器地址。
@@ -178,16 +178,83 @@ INSTALL_FAILED_UPDATE_INCOMPATIBLE
 
 适用设备：Xiaomi Watch S3。
 
-> 手表端不是普通 APK，不能直接双击安装。它需要通过 Mi Fitness 的第三方 Quick App / Third App Support 调试页侧载 RPK。
+> 手表端不是普通 APK，不能直接双击安装。程序需要通过 Mi Fitness 的第三方 Quick App / Third App Support 调试页侧载 RPK。
 
-### 准备工作
+### 方法 A：让 AI / 电脑一键安装（推荐）
+
+仓库已提供 `scripts/install-watch-rpk.sh`。脚本会：
+
+1. 自动查找或下载最新 Release RPK；
+2. 校验 SHA256；
+3. 检查 ADB、手机、Mi Fitness 和小米手表；
+4. 启动 Mi Fitness 隐藏的 Third App Support 调试页；
+5. 自动输入手表包名；
+6. 可选卸载旧 PocketWrist；
+7. 自动选择 RPK；
+8. 等待安装并尽量确认安装结果。
+
+#### 前提
+
+1. Xiaomi 14 已解锁并保持亮屏；
+2. 手机已通过 USB 连接电脑；
+3. 手机已开启：
+   - 开发者选项；
+   - USB 调试；
+   - USB 调试（安全设置）；
+   - USB 安装。
+4. 手机弹窗出现时允许 USB 调试；
+5. Mi Fitness 已登录，手表已和手机正常连接；
+6. 电脑能运行 `adb devices` 并看到状态为 `device`；
+7. 电脑装有 Python 3。
+
+> 一键安装不需要 Android Studio，也不需要自行准备 JDK/Android SDK；仓库已包含启动 Mi Fitness 调试页所需的 `launch.dex`。
+
+#### 直接运行
+
+```bash
+./scripts/install-watch-rpk.sh --remove-pocketwrist
+```
+
+如果连接了多台 ADB 设备：
+
+```bash
+./scripts/install-watch-rpk.sh --remove-pocketwrist --serial 你的设备序列号
+```
+
+只检查环境、不安装：
+
+```bash
+./scripts/install-watch-rpk.sh --dry-run
+```
+
+安装当前包的新版本前先卸载旧版：
+
+```bash
+./scripts/install-watch-rpk.sh --uninstall
+```
+
+#### 给 AI 的提示词
+
+把手机插到电脑、保持解锁后，在 Codex/AI 中输入：
+
+```text
+请进入 OpenPocketCine-CN 仓库，运行：
+./scripts/install-watch-rpk.sh --remove-pocketwrist
+自动检查 ADB、Mi Fitness 和 Xiaomi Watch S3，下载并校验最新 RPK，然后安装手表端。不要修改手机中的其他数据；如果出现多条 ADB 设备，先列出设备让我选择。安装结束后，明确告诉我是否成功，以及手表应用列表里是否应出现“OpenPocketCine 手表遥控”。
+```
+
+如果脚本最后返回“已提交但无法自动确认”，请查看手机上的 Mi Fitness 调试页，再到手表应用列表确认安装结果。
+
+### 方法 B：手动侧载 RPK
+
+#### 准备工作
 
 - 手表已经和小米 14 在 Mi Fitness 中配对；
 - 手表电量充足；
 - 手机已安装并打开 Mi Fitness；
 - 已下载对应的 `.rpk` 文件。
 
-### 手机开发者设置
+#### 手机开发者设置
 
 1. 打开手机“设置”→“关于手机”；
 2. 连续点击系统版本，启用开发者选项；
@@ -199,7 +266,7 @@ INSTALL_FAILED_UPDATE_INCOMPATIBLE
 5. 用 USB 连接电脑；
 6. 手机弹出 RSA 调试授权时选择“允许”。
 
-### 侧载 RPK
+#### 侧载 RPK
 
 不同 Mi Fitness 版本的入口名称略有不同，常见入口包括：
 
@@ -219,7 +286,7 @@ INSTALL_FAILED_UPDATE_INCOMPATIBLE
 
 如果找不到侧载入口，请先确认当前 Mi Fitness 或手表系统仍支持第三方 Quick App，不要反复安装手机 APK。
 
-### 删除旧 PocketWrist
+#### 删除旧 PocketWrist
 
 如果你以前安装过 `PocketWrist`，建议删除旧包，避免打开错误应用：
 
@@ -613,6 +680,7 @@ npm run build
 - [小白全套安装教程](docs/zh-CN/INSTALL-FULL.md)
 - [Android 安装说明](docs/zh-CN/install-android.md)
 - [Watch S3 安装说明](docs/zh-CN/install-watch.md)
+- [一键手表安装器源码](tools/watch-installer/install_watch.py)
 - [常见问题](docs/zh-CN/troubleshooting.md)
 - [汉化说明](docs/zh-CN/LOCALIZATION.md)
 - [实施进度](PROGRESS.md)

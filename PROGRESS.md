@@ -150,6 +150,16 @@
 - [x] Release 首页指向最新测试版
 - [x] 仓库描述、主页和 Topics 更新为中文项目信息
 - [x] Actions 工作流名称和标签示例改为中文说明
+- [x] 新增 `scripts/install-watch-rpk.sh` 一键手表安装入口
+- [x] 自动获取最新 Release RPK，不依赖 GitHub API 配额
+- [x] 自动校验 RPK SHA256 和 `manifest.json` 包名
+- [x] ADB、手机锁屏、输入权限、Mi Fitness 安装检查
+- [x] 自动启动 Mi Fitness Third App Support 调试页
+- [x] 自动输入手表包名并尝试卸载旧 PocketWrist
+- [x] 自动选择 RPK 并等待安装结果
+- [x] README、Watch 安装文档和全套教程加入 AI 一键安装提示词
+- [x] 一键安装器 Python 单元测试和 Shell 语法检查
+- [ ] 一键安装器在 Xiaomi 14 + Watch S3 上完成最终端到端验收
 
 ## 已知限制
 
