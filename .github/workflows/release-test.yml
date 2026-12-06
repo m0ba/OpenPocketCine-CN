@@ -1,0 +1,119 @@
+name: Build Test Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional test tag, for example test-v0.1.0"
+        required: false
+        type: string
+  push:
+    tags:
+      - "test-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: watch/package-lock.json
+      - working-directory: watch
+        run: npm ci
+      - working-directory: watch
+        run: npm run build
+      - run: |
+          set -euo pipefail
+          find watch/dist -type f -name '*.rpk' -print
+          test -n "$(find watch/dist -type f -name '*.rpk' -print -quit)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: watch-rpk
+          path: watch/dist/*.rpk
+          if-no-files-found: error
+
+  build-android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out pinned OpenCine
+        run: |
+          chmod +x scripts/checkout-opencine.sh scripts/ci-install-swift-android.sh
+          scripts/checkout-opencine.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager \
+            "platforms;android-37" \
+            "build-tools;37.0.0" \
+            "ndk;28.2.13676358" \
+            "cmake;3.22.1" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/28.2.13676358" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Swift Android SDK
+        run: ./scripts/ci-install-swift-android.sh
+      - name: Build debug APK
+        working-directory: Apps/Android
+        run: ./gradlew :app:assembleDebug --stacktrace
+      - run: |
+          set -euo pipefail
+          find Apps/Android/app/build/outputs/apk/debug -type f -name '*.apk' -print
+          test -n "$(find Apps/Android/app/build/outputs/apk/debug -type f -name '*.apk' -print -quit)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apk
+          path: Apps/Android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  release:
+    needs: [build-watch, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Prepare release files
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          cp artifacts/android-debug-apk/*.apk release/
+          cp artifacts/watch-rpk/*.rpk release/
+          cd release
+          shasum -a 256 * > SHA256SUMS.txt
+          ls -lh
+      - name: Create test pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || format('test-{0}', github.run_number) }}
+          name: "OpenPocketCine-CN 测试包 ${{ inputs.tag || github.run_number }}"
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            个人测试用 debug 包，不使用正式签名。
+
+            - Android：debug APK，可直接侧载安装
+            - Watch S3：debug RPK，通过 Mi Fitness Third App Support 安装
+            - 手表预览：2 秒 1 帧
+            - 不支持 30fps 视频直传
+
+            安装步骤请查看仓库 `docs/zh-CN/install-android.md` 和 `docs/zh-CN/install-watch.md`。
+          files: release/*
+          fail_on_unmatched_files: true

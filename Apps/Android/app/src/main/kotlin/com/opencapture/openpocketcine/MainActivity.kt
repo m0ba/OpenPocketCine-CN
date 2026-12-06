@@ -68,6 +68,7 @@ import com.opencapture.openpocketcine.pairing.PairingCallouts
 import com.opencapture.opencine.appkit.PermissionGate
 import com.opencapture.openpocketcine.pairing.rememberPermissionGate
 import com.opencapture.openpocketcine.pairing.startupBackdrop
+import com.opencapture.openpocketcine.watch.WatchRelayCoordinator
 
 open class MainActivity : ComponentActivity() {
     private val launch = MonitorActivityLaunch()
@@ -75,6 +76,7 @@ open class MainActivity : ComponentActivity() {
         private set
     /** The media-button remote shutter (A2-32); the shared live surface arms it while the monitor is in front. */
     private lateinit var remoteShutter: MonitorRemoteShutter
+    private lateinit var watchRelay: WatchRelayCoordinator
     var hideSystemNavigation = false
     var playbackHidesSystemNavigation = false
 
@@ -89,6 +91,7 @@ open class MainActivity : ComponentActivity() {
         model = retainedMonitorRoot { createModel().also(AppModel::prepareStartup) }
         model.gimbalGamepad.ensureListening(this, model)
         remoteShutter = MonitorRemoteShutter(applicationContext, "OpenPocketCineRemoteShutter")
+        watchRelay = WatchRelayCoordinator(this, model)
         launch.setContent(this) {
             OpenPocketCineTheme {
                 val haptics = rememberOperatorHaptics { model.hapticsEnabled }
@@ -135,6 +138,16 @@ open class MainActivity : ComponentActivity() {
         updateSystemBars()
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (::watchRelay.isInitialized) watchRelay.start()
+    }
+
+    override fun onStop() {
+        if (::watchRelay.isInitialized) watchRelay.stop()
+        super.onStop()
+    }
+
     override fun onPause() {
         if (::remoteShutter.isInitialized) remoteShutter.disarm()
         if (::model.isInitialized) model.shell.setSceneActive(false)
@@ -165,6 +178,7 @@ open class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        if (::watchRelay.isInitialized) watchRelay.close()
         if (::remoteShutter.isInitialized) remoteShutter.close()
         super.onDestroy()
     }

@@ -1,0 +1,71 @@
+name: Build Android Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, cn-integration]
+    paths:
+      - "Apps/Android/**"
+      - "Sources/**"
+      - "Package.swift"
+      - "opencine-pins.txt"
+      - "scripts/**"
+      - ".github/workflows/android-debug.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check out pinned OpenCine
+        run: |
+          chmod +x scripts/checkout-opencine.sh scripts/ci-install-swift-android.sh
+          scripts/checkout-opencine.sh
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager \
+            "platforms;android-37" \
+            "build-tools;37.0.0" \
+            "ndk;28.2.13676358" \
+            "cmake;3.22.1" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Swift Android SDK
+        run: ./scripts/ci-install-swift-android.sh
+
+      - name: Build debug APK
+        working-directory: Apps/Android
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Locate artifact
+        run: |
+          set -euo pipefail
+          find Apps/Android/app/build/outputs/apk/debug -type f -name '*.apk' -print
+          test -n "$(find Apps/Android/app/build/outputs/apk/debug -type f -name '*.apk' -print -quit)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apk
+          path: Apps/Android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

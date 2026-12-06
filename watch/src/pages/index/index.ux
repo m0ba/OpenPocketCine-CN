@@ -1,0 +1,519 @@
+<template>
+  <div class="page">
+    <div if="{{screen == 'menu'}}" class="menu-screen">
+      <text class="brand">POCKET WRIST</text>
+      <div class="brand-line"></div>
+
+      <div class="menu-cards">
+      <div class="mode-card preview-card" onclick="goPreview">
+        <div class="card-icon-wrap">
+          <text class="card-icon preview-icon">▣</text>
+        </div>
+        <div class="card-copy">
+          <text class="card-title">视频预览</text>
+          <text class="card-desc">1 秒 1 帧取景 + 控制</text>
+        </div>
+        <text class="card-arrow">›</text>
+      </div>
+
+      <div class="mode-card control-card" onclick="goControl">
+        <div class="card-icon-wrap">
+          <text class="card-icon control-icon">◉</text>
+        </div>
+        <div class="card-copy">
+          <text class="card-title">操作模式</text>
+          <text class="card-desc">仅快门 · 模式 · 录制时间</text>
+        </div>
+        <text class="card-arrow">›</text>
+      </div>
+
+      </div>
+    </div>
+
+    <div elif="{{screen == 'preview'}}" class="preview-screen">
+      <div class="top-row" onclick="goMenu">
+        <text class="back-inline">‹</text>
+        <text class="back-text">返回</text>
+      </div>
+
+      <div class="preview">
+        <image class="preview-image" src="{{frameSrc}}" alt="/common/preview_placeholder.png" />
+        <div class="rec-badge">
+          <text class="rec-text">{{modeText}}</text>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="button mode-button" onclick="onSwitchMode">
+          <text class="button-icon mode-icon">⇄</text>
+          <text class="button-label mode-label">{{modeLabel}}</text>
+        </div>
+        <div class="button record-button" onclick="onAction">
+          <text class="button-icon record-icon">{{actionIcon}}</text>
+          <text class="button-label record-label">{{actionLabel}}</text>
+        </div>
+      </div>
+    </div>
+
+    <div else class="control-screen">
+      <div class="top-row control-topbar" onclick="goMenu">
+        <text class="back-inline">‹</text>
+        <text class="back-text">返回</text>
+      </div>
+      <div if="{{isPhoto}}" class="photo-center">
+        <text class="photo-icon">◉</text>
+        <text class="photo-label">拍照模式</text>
+      </div>
+      <text if="{{isPhoto == false}}" class="control-time">{{controlTime}}</text>
+      <text if="{{isPhoto == false}}" class="control-mode">{{modeLabel}}</text>
+      <div class="control-buttons">
+        <div class="big-button mode-button" onclick="onSwitchMode">
+          <text class="big-icon mode-icon">⇄</text>
+          <text class="big-label mode-label">{{modeLabel}}</text>
+        </div>
+        <div class="big-button record-button" onclick="onAction">
+          <text class="big-icon record-icon">{{actionIcon}}</text>
+          <text class="big-label record-label">{{actionLabel}}</text>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-status">
+      <text class="connected-dot">●</text>
+      <text class="bottom-status-text">{{connectionLabel}} · {{batteryText}}</text>
+    </div>
+    <text if="{{toast}}" class="toast">{{toast}}</text>
+  </div>
+</template>
+
+<script>
+import fetch from "@system.fetch"
+
+const BASE_URL = "http://192.168.2.154:8765"
+
+export default {
+  private: {
+    screen: "menu",
+    connectionLabel: "连接中",
+    batteryText: "--",
+    modeText: "VIDEO",
+    modeLabel: "视频",
+    actionIcon: "▶",
+    actionLabel: "开始",
+    isPhoto: false,
+    isRecording: false,
+    controlTime: "00:00",
+    toast: "",
+    frameSrc: "/common/preview_placeholder.png",
+    relayRunning: false,
+    statusTimer: null,
+    frameTimer: null
+  },
+
+  onShow() {
+    if (!this.relayRunning) {
+      this.relayRunning = true
+      this.pollStatus()
+    }
+    if (this.screen == "preview") this.startFramePolling()
+  },
+
+  onHide() {
+    this.relayRunning = false
+    if (this.statusTimer) clearTimeout(this.statusTimer)
+    if (this.frameTimer) clearTimeout(this.frameTimer)
+    this.statusTimer = null
+    this.frameTimer = null
+  },
+
+  onDestroy() {
+    this.onHide()
+  },
+
+  goPreview() {
+    this.screen = "preview"
+    this.startFramePolling()
+  },
+
+  goControl() {
+    this.screen = "control"
+    this.stopFramePolling()
+  },
+
+  goMenu() {
+    this.screen = "menu"
+    this.stopFramePolling()
+  },
+
+  startFramePolling() {
+    if (!this.relayRunning) return
+    if (this.frameTimer) clearTimeout(this.frameTimer)
+    this.frameTimer = null
+    this.pollFrame()
+  },
+
+  stopFramePolling() {
+    if (this.frameTimer) clearTimeout(this.frameTimer)
+    this.frameTimer = null
+  },
+
+  pollStatus() {
+    if (!this.relayRunning) return
+    const self = this
+    fetch.fetch({
+      url: BASE_URL + "/status?t=" + Date.now(),
+      responseType: "json",
+      success: function (res) {
+        if (res.code !== 200 || !res.data) return
+        const state = res.data
+        self.connectionLabel = state.connected ? "已连接" : "未连接"
+        self.batteryText = state.battery < 0 ? "--" : (state.battery + "%")
+        self.isPhoto = !!state.photo
+        self.isRecording = !!state.recording
+        self.modeLabel = state.photo ? "拍照" : "视频"
+        self.modeText = state.recording
+          ? "REC " + self.formatTime(state.timecode || 0)
+          : (state.photo ? "PHOTO" : "VIDEO")
+        self.actionIcon = state.recording ? "■" : (state.photo ? "●" : "▶")
+        self.actionLabel = state.recording ? "停止" : (state.photo ? "拍照" : "开始")
+        self.controlTime = state.recording ? self.formatTime(state.timecode || 0) : "00:00"
+      },
+      fail: function () {
+        self.connectionLabel = "连接中"
+      },
+      complete: function () {
+        if (self.relayRunning) {
+          self.statusTimer = setTimeout(function () { self.pollStatus() }, 1000)
+        }
+      }
+    })
+  },
+
+  pollFrame() {
+    if (!this.relayRunning || this.screen != "preview") return
+    const self = this
+    this.frameSrc = BASE_URL + "/frame_small.jpg?t=" + Date.now()
+    this.frameTimer = setTimeout(function () { self.pollFrame() }, 2000)
+  },
+
+  sendCommand(action) {
+    const self = this
+    fetch.fetch({
+      url: BASE_URL + "/command",
+      method: "POST",
+      header: { "Content-Type": "application/json" },
+      data: JSON.stringify({ action: action }),
+      responseType: "json",
+      success: function (res) {
+        self.toast = (res.code === 200 && res.data && res.data.accepted) ? "已发送" : "执行失败"
+        setTimeout(function () { self.toast = "" }, 1200)
+        self.pollStatus()
+      },
+      fail: function () {
+        self.toast = "手机未连接"
+        setTimeout(function () { self.toast = "" }, 1200)
+      }
+    })
+  },
+
+  onSwitchMode() {
+    this.sendCommand(3)
+  },
+
+  onAction() {
+    this.sendCommand(1)
+  },
+
+  formatTime(seconds) {
+    const s = Math.max(0, seconds | 0)
+    const m = Math.floor(s / 60)
+    const r = s % 60
+    return (m < 10 ? "0" + m : "" + m) + ":" + (r < 10 ? "0" + r : "" + r)
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px;
+  background-color: #050506;
+}
+
+/* mode menu */
+.menu-screen {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+.brand {
+  margin-top: 18px;
+  font-size: 17px;
+  color: #ffcc00;
+  font-weight: bold;
+}
+.brand-line {
+  width: 26px;
+  height: 2px;
+  margin-top: 6px;
+  border-radius: 1px;
+  background-color: #ffcc00;
+}
+.menu-cards {
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 30px;
+}
+.mode-card {
+  width: 198px;
+  height: 54px;
+  margin-top: 8px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: 13px;
+  flex-direction: row;
+  align-items: center;
+  background-color: #15151a;
+}
+.preview-card {
+  border-left: 3px solid #ffcc00;
+}
+.control-card {
+  border-left: 3px solid #ff5a4e;
+}
+.card-icon-wrap {
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  align-items: center;
+  justify-content: center;
+  background-color: #0e0e12;
+}
+.card-icon {
+  font-size: 17px;
+}
+.preview-icon { color: #ffcc00; }
+.control-icon { color: #ff5a4e; }
+.card-copy {
+  flex: 1;
+  margin-left: 8px;
+  flex-direction: column;
+}
+.card-title {
+  font-size: 11px;
+  color: #ffffff;
+  font-weight: bold;
+}
+.card-desc {
+  margin-top: 2px;
+  font-size: 7px;
+  color: #8e8e98;
+}
+.card-arrow {
+  font-size: 17px;
+  color: #6c6c76;
+}
+/* shared */
+.connected-dot {
+  font-size: 6px;
+  color: #34d399;
+}
+.bottom-status {
+  position: absolute;
+  bottom: 12px;
+  height: 18px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: 9px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  background-color: #141418;
+}
+.bottom-status-text {
+  margin-left: 5px;
+  font-size: 8px;
+  color: #c8c8d0;
+}
+.toast {
+  position: absolute;
+  bottom: 18px;
+  height: 18px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 9px;
+  font-size: 8px;
+  color: #000000;
+  background-color: #ffcc00;
+  text-align: center;
+}
+
+/* preview mode */
+.preview-screen {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+
+.back-inline {
+  margin-right: 4px;
+  font-size: 14px;
+  color: #ffffff;
+}
+.back-text {
+  margin-left: 2px;
+  font-size: 8px;
+  color: #c8c8d0;
+}
+.top-row {
+  width: 64px;
+  height: 20px;
+  margin-top: 14px;
+  padding-left: 6px;
+  padding-right: 6px;
+  border-radius: 10px;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  background-color: #121215;
+}
+.preview {
+  width: 190px;
+  height: 107px;
+  margin-top: 14px;
+  border-radius: 10px;
+  align-items: center;
+  justify-content: center;
+  background-color: #050505;
+  overflow: hidden;
+  position: relative;
+}
+.preview-image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 190px;
+  height: 107px;
+  object-fit: cover;
+  background-color: #050505;
+}
+.rec-badge {
+  position: absolute;
+  left: 7px;
+  top: 7px;
+  height: 18px;
+  padding-left: 6px;
+  padding-right: 6px;
+  border-radius: 9px;
+  align-items: center;
+  justify-content: center;
+  background-color: #000000;
+  opacity: 0.8;
+}
+.rec-text {
+  font-size: 8px;
+  color: #ffcc00;
+  font-weight: bold;
+}
+.controls {
+  width: 152px;
+  height: 36px;
+  margin-top: 1px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+.button {
+  width: 72px;
+  height: 36px;
+  border-radius: 18px;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+.mode-button { background-color: #2b2b31; }
+.record-button { background-color: #d92d20; }
+.button-icon {
+  font-size: 10px;
+  margin-right: 3px;
+}
+.mode-icon { color: #ffcc00; }
+.record-icon { color: #ffffff; }
+.button-label {
+  font-size: 9px;
+  font-weight: bold;
+}
+.mode-label { color: #ffffff; }
+.record-label { color: #ffffff; }
+
+/* control mode */
+.control-screen {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.control-topbar {
+  position: absolute;
+  top: 18px;
+  margin-top: 0;
+}
+.control-time {
+  margin-top: 0;
+  font-size: 30px;
+  color: #ffcc00;
+  font-weight: bold;
+}
+.control-mode {
+  margin-top: 2px;
+  font-size: 10px;
+  color: #9a9aa4;
+}
+.photo-center {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.photo-icon {
+  font-size: 34px;
+  color: #ffcc00;
+}
+.photo-label {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #b8b8c2;
+}
+.control-buttons {
+  width: 184px;
+  height: 50px;
+  margin-top: 9px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+.big-button {
+  width: 88px;
+  height: 48px;
+  border-radius: 24px;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+.big-icon {
+  font-size: 12px;
+  margin-right: 4px;
+}
+.big-label {
+  font-size: 10px;
+  font-weight: bold;
+}
+</style>
