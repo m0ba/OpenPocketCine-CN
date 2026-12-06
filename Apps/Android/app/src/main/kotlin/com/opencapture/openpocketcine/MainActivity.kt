@@ -69,6 +69,7 @@ import com.opencapture.opencine.appkit.PermissionGate
 import com.opencapture.openpocketcine.pairing.rememberPermissionGate
 import com.opencapture.openpocketcine.pairing.startupBackdrop
 import com.opencapture.openpocketcine.watch.WatchRelayCoordinator
+import com.opencapture.openpocketcine.watch.WatchRelayPanel
 
 open class MainActivity : ComponentActivity() {
     private val launch = MonitorActivityLaunch()
@@ -100,6 +101,7 @@ open class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalOperatorHaptics provides haptics, LocalMonitorDeliveryCoordinator provides delivery,
                     LocalMonitorRemoteShutter provides remoteShutter) {
                     OpenPocketCineApp(model)
+                    WatchRelayPanel(model, watchRelay)
                     // While a stream runs the screen stays awake; leaving the app ends it with a
                     // restart offer. Here at the root, not in Live View, so it holds when the
                     // monitor closes or Multiview covers it mid-stream.
@@ -140,7 +142,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (::watchRelay.isInitialized) watchRelay.start()
+        if (::watchRelay.isInitialized) watchRelay.startIfEnabled()
     }
 
     override fun onStop() {

@@ -12,7 +12,7 @@
         </div>
         <div class="card-copy">
           <text class="card-title">视频预览</text>
-          <text class="card-desc">1 秒 1 帧取景 + 控制</text>
+          <text class="card-desc">2 秒 1 帧取景 + 控制</text>
         </div>
         <text class="card-arrow">›</text>
       </div>
@@ -104,7 +104,8 @@
 import fetch from "@system.fetch"
 import storage from "@system.storage"
 
-const DEFAULT_SERVER = "http://192.168.2.154:8765"
+const DEFAULT_SERVER = "http://192.168.1.100:8765"
+const FRAME_INTERVAL_MS = 2000
 
 export default {
   private: {
@@ -118,6 +119,8 @@ export default {
     actionLabel: "开始",
     isPhoto: false,
     isRecording: false,
+    recordingStartedAt: 0,
+    recordingBaseSeconds: 0,
     controlTime: "00:00",
     toast: "",
     frameSrc: "/common/preview_placeholder.png",
@@ -223,15 +226,28 @@ export default {
         const state = res.data
         self.connectionLabel = state.connected ? "已连接" : "未连接"
         self.batteryText = state.battery < 0 ? "--" : (state.battery + "%")
+        const wasRecording = self.isRecording
+        const serverSeconds = Math.max(0, Number(state.timecode || 0) | 0)
         self.isPhoto = !!state.photo
         self.isRecording = !!state.recording
         self.modeLabel = state.photo ? "拍照" : "视频"
-        self.modeText = state.recording
-          ? "REC " + self.formatTime(state.timecode || 0)
-          : (state.photo ? "PHOTO" : "VIDEO")
+        if (self.isRecording) {
+          if (!wasRecording) {
+            self.recordingStartedAt = Date.now()
+            self.recordingBaseSeconds = Math.max(2, serverSeconds)
+          }
+          const localSeconds = self.recordingBaseSeconds +
+            Math.floor((Date.now() - self.recordingStartedAt) / 1000)
+          self.controlTime = self.formatTime(Math.max(serverSeconds, localSeconds))
+          self.modeText = "REC " + self.controlTime
+        } else {
+          self.recordingStartedAt = 0
+          self.recordingBaseSeconds = 0
+          self.controlTime = "00:00"
+          self.modeText = state.photo ? "PHOTO" : "VIDEO"
+        }
         self.actionIcon = state.recording ? "■" : (state.photo ? "●" : "▶")
         self.actionLabel = state.recording ? "停止" : (state.photo ? "拍照" : "开始")
-        self.controlTime = state.recording ? self.formatTime(state.timecode || 0) : "00:00"
       },
       fail: function () {
         self.connectionLabel = "连接中"
@@ -248,7 +264,7 @@ export default {
     if (!this.relayRunning || this.screen != "preview") return
     const self = this
     this.frameSrc = this.serverUrl.replace(/\/$/, "") + "/frame_small.jpg?t=" + Date.now()
-    this.frameTimer = setTimeout(function () { self.pollFrame() }, 2000)
+    this.frameTimer = setTimeout(function () { self.pollFrame() }, FRAME_INTERVAL_MS)
   },
 
   sendCommand(action) {

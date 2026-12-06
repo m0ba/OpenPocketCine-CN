@@ -1,6 +1,6 @@
 # OpenPocketCine-CN 实施进度
 
-> 每完成一项就勾选。方案允许根据构建结果调整。
+> 每完成一项就勾选。方案允许根据构建结果调整。真机测试未完成的项目不能提前勾选。
 
 ## M0 仓库基线
 
@@ -8,59 +8,85 @@
 - [x] fork 上游 OpenPocketCine
 - [x] 本地取回 `main` 基线
 - [x] 创建 `cn-integration` 分支
+- [x] 建立 `PROGRESS.md`
 
-## M1 文档与手表端导入
+## M1 文档与 Watch 端
 
 - [x] 导入 Vela 手表端源码到 `watch/`
-- [x] 导入完整实施方案
-- [x] 中文安装/排错文档初稿
+- [x] 中文安装/排错/实施方案文档
 - [x] 手表端服务器地址设置页
-- [x] 手表端中文文案整理
-- [x] 手表端 2 秒/帧固定
+- [x] 手表端中文文案
+- [x] 手表端固定 **2 秒 1 帧**
+- [x] 预览页固定 16:9 图片尺寸，避免画面放大缩小
+- [x] 视频预览/操作模式
+- [x] 拍照、视频、录制按钮和状态
+- [x] 拍照模式隐藏时间并显示图标
+- [x] 录制本地计时补偿与状态轮询
+- [x] 本地 `npm run build` 成功（2026-12-06）
 
 ## M2 Android Watch Relay
 
 - [x] 在 OpenPocketCine 内新增 HTTP Relay 源码
-- [x] `/status` 接入真实相机状态（待 Actions 编译验证）
-- [x] `/frame_small.jpg` 接入实时预览（待 Actions 编译验证）
-- [x] `/command` 接入 `pressShutter()`（待 Actions 编译验证）
-- [x] `/command` 接入 Photo/Video 模式切换（待 Actions 编译验证）
-- [ ] App 设置页/开关
-- [x] 移除对独立 Bridge App 的依赖（源码层）
+- [x] `/ping`
+- [x] `/status` 接入真实相机状态
+- [x] `/frame_small.jpg` 接入 2 秒节流抓帧
+- [x] `/command` 接入 `pressShutter()`
+- [x] `/command` 接入 Photo/Video 模式切换
+- [x] 命令切换到主线程执行
+- [x] 录制时间加 2 秒显示补偿
+- [x] App 内“手表遥控”设置面板
+- [x] 开启/关闭 Relay
+- [x] 显示当前 IP、端口、相机连接状态
+- [x] 复制服务器地址
+- [x] 移除对独立 Bridge App、MediaProjection、AccessibilityService 的运行时依赖
+- [x] 修正 HTTP 请求头 CRLF 解析
+- [ ] 最新 Android 代码 Actions 编译确认
 
 ## M3 汉化
 
-- [ ] OpenPocketCine 主要界面汉化
-- [ ] OpenCine 共享界面汉化
-- [ ] 错误、权限、录制确认汉化
-- [ ] 手表端中文文案
-- [ ] 中文安装教程
-- [ ] 中文常见问题
+- [x] Android App 名称中文资源
+- [x] 手表端主要界面中文
+- [x] 新增 Android 手表遥控面板中文
+- [x] 中文安装教程
+- [x] 中文常见问题
+- [x] 中文实施方案
+- [ ] OpenPocketCine 主界面全量汉化
+- [ ] OpenCine 共享 UI 全量汉化
+- [ ] 错误、权限、录制确认全量汉化
+- [ ] 中文截图
+
+> 共享 UI 的 600 余处字符串位于固定版本的 OpenCine 兄弟仓库，应通过 `OpenCine-CN` 分支和 pin 更新完成，不能在本仓库直接伪造“已汉化”。
 
 ## M4 GitHub Actions
 
 - [x] Watch RPK workflow
 - [x] Android Debug APK workflow
 - [x] 手动 Release workflow
-- [x] 上传 APK/RPK/SHA256 到 Pre-release（workflow 已编写）
-- [ ] Actions 实际构建通过
-- [ ] Release 产物可下载验证
+- [x] Release 上传 APK/RPK/SHA256 配置
+- [x] Watch RPK 历史构建成功（run `47623383147`）
+- [x] Android Debug APK 历史构建成功（run `47623550300`）
+- [ ] 本轮修复后的 Watch RPK 构建通过
+- [ ] 本轮修复后的 Android APK 构建通过
+- [ ] Pre-release 中 APK/RPK/SHA256 可下载验证
 
-## M5 验收
+## M5 真机验收
 
 - [ ] APK 可安装
 - [ ] RPK 可安装
 - [ ] 手表 2 秒/帧稳定
 - [ ] 拍照可用
 - [ ] 录制开始/停止可用
-- [ ] 模式切换可用
+- [ ] Photo/Video 模式切换可用
+- [ ] 手表操作模式布局不超出圆形屏幕
 - [ ] 连续运行 30 分钟不重启
 - [ ] 中文主流程完整
 - [ ] 小白教程从零可完成
 
 ## 已知限制
 
-- [x] Watch S3 的 Vela Quick App 不支持 30fps 视频直传
+- [x] Watch S3 Vela Quick App 不支持 30fps 视频直传
 - [x] 个人测试版不配置正式签名
 - [x] Android 使用 debug APK
 - [x] 手表使用 debug RPK
+- [x] 手机 App 必须在前台时提供 Relay
+- [x] 手机与手表必须在同一网络
