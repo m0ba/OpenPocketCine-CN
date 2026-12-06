@@ -21,7 +21,7 @@ npm run build
 生成：
 
 ```text
-watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.5.rpk
+watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.9.rpk
 ```
 
 ## 安装 RPK
@@ -36,6 +36,15 @@ watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.5.rpk
 8. 等手表显示安装成功
 9. 手表应用列表中出现“OpenPocketCine 手表遥控”
 
+### 卸载旧 PocketWrist
+
+如果手表里还保留早期的 `PocketWrist` 测试包，可在同一 Third App Support 页面：
+
+1. 点 `click to input package name`；
+2. 输入旧包名 `com.haocode.pocketwrist`；
+3. 点 `uninstall third app`；
+4. 看到 `uninstallApp success` 即表示旧包已删除。
+
 ## 首次配置
 
 1. 手机打开 OpenPocketCine 并连接相机
@@ -46,9 +55,18 @@ watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.5.rpk
 6. 保存
 7. 返回首页，选择“视频预览”或“操作模式”
 
+## 验证
+
+1. 手机浏览器打开 `http://手机IP:8765/ping`，应看到 `PONG`；
+2. 打开 `http://手机IP:8765/status`，应看到 JSON；
+3. 打开 `http://手机IP:8765/frame_small.jpg`，应看到一张 320×180 的相机画面；
+4. 手表进入“视频预览”，确认画面固定大小并每 2 秒更新；
+5. 进入“操作模式”，测试拍照、录制和模式切换。
+
 ## 已知限制
 
-- 2 秒 1 帧
+- 固定 2 秒 1 帧
 - 不支持 30fps
+- 手机 App 必须在手表请求时保持前台
 - 第三方 Quick App 侧载不是官方安装方式
 - 固件升级后可能需要重新安装

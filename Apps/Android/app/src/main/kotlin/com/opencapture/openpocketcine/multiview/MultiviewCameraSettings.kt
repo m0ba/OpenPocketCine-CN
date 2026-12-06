@@ -97,6 +97,6 @@ internal fun MultiviewSettingsPreview(tile: MultiviewSession.Tile, modifier: Mod
     }
     com.opencapture.opencine.cameracontrols.MonitorOperatorInspectorImagePreview(
         com.opencapture.monitorui.MonitorAssistTool.LUT, null, client, tile.plan,
-        tile, null, false, modifier, "${tile.camera?.name ?: "Camera"} preview",
+        tile, null, false, modifier, "${tile.camera?.name ?: "相机"}预览",
         com.opencapture.opencine.cameracontrols.MonitorInspectorPreviewLayout.SOURCE)
 }

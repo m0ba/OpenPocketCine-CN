@@ -54,9 +54,9 @@ internal fun multiviewTileReadouts(
         recording = recording, isRecording = recordingObservation == true,
         format = "$resolution $fps · $color",
         recovery = when {
-            failure != null -> "Connection needs attention"
-            recovering -> "Restoring picture…"
-            !hasPicture -> "Waiting for picture…"
+            failure != null -> "连接需要检查"
+            recovering -> "正在恢复画面…"
+            !hasPicture -> "正在等待画面…"
             else -> null
         },
     )
@@ -64,14 +64,14 @@ internal fun multiviewTileReadouts(
 
 internal fun multiviewExposureReadouts(settings: CameraStatus): List<Pair<String, String>> = listOf(
     "ISO" to if (settings.iso > 0) settings.iso.toString() else "—",
-    "SHUTTER" to if (settings.shutterDenom > 0) "1/${settings.shutterDenom}" else "—",
-    "WB" to when {
-        settings.wbMode == CameraCommands.WB_AUTO -> "Auto"
+    "快门" to if (settings.shutterDenom > 0) "1/${settings.shutterDenom}" else "—",
+    "白平衡" to when {
+        settings.wbMode == CameraCommands.WB_AUTO -> "自动"
         settings.wbMode < 0 -> "—"
         settings.wbKelvin > 0 -> "${settings.wbKelvin}K"
         else -> "—"
     },
-    "FOCUS" to settings.focusLabel,
+    "对焦" to settings.focusLabel,
 )
 
 /** The program readouts and Grid's in-tile row. */

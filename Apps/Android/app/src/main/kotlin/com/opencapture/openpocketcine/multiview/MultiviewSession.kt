@@ -304,7 +304,7 @@ class MultiviewSession(
         internal var plan by mutableStateOf(FeedEffectsRenderPlan.IDENTITY)
         /** Camera settings' preview owner; the tile's existing present tap feeds it while set. */
         internal var previewOwner by mutableStateOf<Any?>(null)
-        var lutCaption by mutableStateOf("Auto LUT")
+        var lutCaption by mutableStateOf("自动 LUT")
         var hasPicture by mutableStateOf(false)
         var publishing: Boolean
             get() = member.publishing
@@ -511,7 +511,7 @@ class MultiviewSession(
             }
             val proven = reply?.payload
             if (proven == null || (expecting != null && !proven.contentEquals(expecting))) {
-                throw MultiviewFailure.Message("This network connection did not identify the selected camera.")
+                throw MultiviewFailure.Message("此网络连接未能确认所选相机。")
             }
             return proven
         }
@@ -736,7 +736,7 @@ class MultiviewSession(
             ),
             scope = scope,
             budget = MultiviewQualificationPolicy.budget,
-            failureMessage = { it.message ?: "Could not connect" },
+            failureMessage = { it.message ?: "无法连接" },
             // Android probes 24 hosts at a time (the handbook's number; iOS 64).
             probeWidth = 24,
             clock = SystemClock::elapsedRealtime,
@@ -1037,7 +1037,7 @@ class MultiviewSession(
     }
 
     companion object {
-        const val LIVE_STATUS = "Live · Video mode"
+        const val LIVE_STATUS = "实时 · 视频模式"
         private const val IDENTITY_KEY = (0x07 shl 8) or 0x07
         private const val RECORD_KEY = (0x02 shl 8) or 0x02
         private const val STATION_OPEN_MS = 15_000L

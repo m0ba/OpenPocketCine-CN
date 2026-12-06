@@ -1,8 +1,8 @@
 {
   "package": "com.opencapture.openpocketcine.watch",
   "name": "OpenPocketCine 手表遥控",
-  "versionName": "0.4.5",
-  "versionCode": 29,
+  "versionName": "0.4.9",
+  "versionCode": 33,
   "minPlatformVersion": 1000,
   "icon": "/common/logo.png",
   "deviceTypeList": [
@@ -14,6 +14,9 @@
     },
     {
       "name": "system.storage"
+    },
+    {
+      "name": "system.brightness"
     }
   ],
   "config": {

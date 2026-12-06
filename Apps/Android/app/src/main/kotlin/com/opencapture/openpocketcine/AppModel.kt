@@ -19,6 +19,7 @@ import com.opencapture.opencine.dji.GimbalMoveEngine
 import com.opencapture.opencine.motion.GimbalWaypointSlot
 import com.opencapture.opencine.runtime.MonitorHDRDisplay
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +68,9 @@ import com.opencapture.opencine.dji.DjiCameraSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import com.opencapture.opencine.cameracontrols.PortraitFeedAspect
@@ -133,6 +137,50 @@ class AppModel(
     /** The live feeds: with the stream's clean-picture tap when this model streams. */
     internal val liveFeed: com.opencapture.opencine.appkitnative.MonitorLiveFeedIntegration
         get() = liveStream?.feed ?: com.opencapture.openpocketcine.feed.LiveFeed
+
+    /** Set by MainActivity after construction; the Settings Watch tab reads its state. */
+    internal var watchRelay: com.opencapture.openpocketcine.watch.WatchRelayCoordinator? = null
+
+    @Volatile private var watchRelayNv21Sink: ((ByteArray, Int, Int) -> Unit)? = null
+    @Volatile private var watchRelayBitmapSink: ((Bitmap) -> Unit)? = null
+    @Volatile private var watchRelayDue: (() -> Boolean)? = null
+    private val watchRelayActive = mutableStateOf(false)
+    private val watchRelayActiveFlow = MutableStateFlow(false)
+    internal val watchRelayActiveState: StateFlow<Boolean> = watchRelayActiveFlow.asStateFlow()
+
+    /** Installed by [com.opencapture.openpocketcine.watch.WatchRelayCoordinator]. */
+    internal fun installWatchRelayFrameSink(
+        due: () -> Boolean,
+        nv21: (ByteArray, Int, Int) -> Unit,
+        bitmap: (Bitmap) -> Unit,
+    ) {
+        watchRelayDue = due
+        watchRelayNv21Sink = nv21
+        watchRelayBitmapSink = bitmap
+        watchRelayActive.value = true
+        watchRelayActiveFlow.value = true
+    }
+
+    internal fun clearWatchRelayFrameSink() {
+        watchRelayDue = null
+        watchRelayNv21Sink = null
+        watchRelayBitmapSink = null
+        watchRelayActive.value = false
+        watchRelayActiveFlow.value = false
+    }
+
+    internal fun watchRelayWantsFrame(): Boolean = watchRelayActive.value
+
+    internal fun watchRelayFrameDue(): Boolean =
+        watchRelayDue?.invoke() == true
+
+    internal fun deliverWatchRelayNv21Frame(bytes: ByteArray, width: Int, height: Int) {
+        watchRelayNv21Sink?.invoke(bytes, width, height)
+    }
+
+    internal fun deliverWatchRelayBitmapFrame(bitmap: Bitmap) {
+        watchRelayBitmapSink?.invoke(bitmap)
+    }
 
     /**
      * Cameras and pairing through the shared OpenCine flow (SHELL-02): the DJI integration over
@@ -738,8 +786,8 @@ class AppModel(
             return NearbyCardCopy(
                 FoundCameraIdentity.listTitle(name, model),
                 FoundCameraIdentity.listSubtitle(name, model, found?.model?.family ?: "other") +
-                    if (found?.model?.verified == false) " · unverified" else "",
-                "Needs approval on the camera",
+                    if (found?.model?.verified == false) " · 未验证" else "",
+                "请在相机上确认",
             )
         }
         /** The records every earlier build reads, kept mirrored (SHELL-02 D11). */

@@ -1,14 +1,13 @@
 package com.opencapture.openpocketcine.watch
 
 import android.app.Activity
+import android.content.Context
 import android.graphics.Bitmap
-import android.os.Handler
-import android.os.Looper
-import android.view.PixelCopy
-import android.view.SurfaceView
-import android.view.TextureView
-import android.view.View
-import android.view.ViewGroup
+import android.graphics.ImageFormat
+import android.graphics.Rect
+import android.graphics.YuvImage
+import android.os.SystemClock
+import androidx.compose.runtime.mutableStateOf
 import com.opencapture.opencine.vocabulary.CameraStatus
 import com.opencapture.opencine.vocabulary.ConnectionPhase
 import com.opencapture.openpocketcine.AppModel
@@ -19,37 +18,78 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
+import java.net.Inet4Address
+import java.net.NetworkInterface
 
 /**
- * In-process watch relay. It deliberately does not use MediaProjection or
- * AccessibilityService: status comes from the real camera session, commands go
- * through AppModel, and frames are copied from the live preview surface.
+ * In-process watch relay.
+ *
+ * It deliberately does not use MediaProjection or AccessibilityService: status comes from the
+ * real camera session, commands go through AppModel, and frames come from the live host's
+ * 320x180 face-readback tap. The relay can be disabled from the phone UI; when enabled it only
+ * serves while this activity is in the foreground.
  */
 class WatchRelayCoordinator(
     private val activity: Activity,
     private val model: AppModel,
 ) {
+    companion object {
+        const val PORT = 8765
+        private const val PREFS = "openpocketcine.watch_relay"
+        private const val PREF_ENABLED = "enabled"
+        const val FRAME_INTERVAL_MS = 2_000L
+        // OpenCine's raw values: Pocket 4 photo is 0x17, video is 0x01.
+        private const val MODE_PHOTO = 0x17
+        private const val MODE_VIDEO = 0x01
+    }
+
+    private val preferences = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val _enabled = mutableStateOf(preferences.getBoolean(PREF_ENABLED, true))
+    private val _running = mutableStateOf(false)
+    private val _status = mutableStateOf<WatchRelayStatus?>(null)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val frameCapture = WatchRelayFrameCapture(activity)
+    private val frameSource = WatchRelayFrameSink()
     private val server = WatchRelayServer(
         status = { currentStatus() },
-        jpeg = { frameCapture.latestJpeg() },
+        jpeg = { frameSource.latestJpeg() },
         command = ::handleCommand,
     )
     private var statusJob: Job? = null
+    private var phaseJob: Job? = null
     private var started = false
+
+    /** UI state read by the phone-side watch relay panel. */
+    val enabled: Boolean get() = _enabled.value
+    val running: Boolean get() = _running.value
+    val status: WatchRelayStatus? get() = _status.value
+
+    /** A URL the watch can use on the current Wi-Fi network. */
+    val serverAddress: String
+        get() = "http://${localIpv4Address() ?: "手机IP"}:$PORT"
+
+    fun setEnabled(value: Boolean) {
+        _enabled.value = value
+        preferences.edit().putBoolean(PREF_ENABLED, value).apply()
+        if (value) start() else stop()
+    }
+
+    fun startIfEnabled() {
+        if (_enabled.value) start()
+    }
 
     fun start() {
         if (started) return
         started = true
-        frameCapture.start()
+        _running.value = true
+        model.installWatchRelayFrameSink(frameSource::frameDue, frameSource::submitNv21, frameSource::submitBitmap)
         server.start()
         statusJob = scope.launch {
-            model.session.status.collect { status ->
-                server.publishStatus(status.toRelayStatus())
-            }
+            model.session.status.collect { publishStatus() }
         }
-        server.publishStatus(currentStatus())
+        phaseJob = scope.launch {
+            model.session.phaseFlow.collect { publishStatus() }
+        }
+        publishStatus()
     }
 
     fun stop() {
@@ -57,27 +97,39 @@ class WatchRelayCoordinator(
         started = false
         statusJob?.cancel()
         statusJob = null
-        frameCapture.stop()
+        phaseJob?.cancel()
+        phaseJob = null
+        model.clearWatchRelayFrameSink()
+        frameSource.clear()
         server.stop()
+        _running.value = false
+        _status.value = null
     }
 
     fun close() {
         stop()
+        frameSource.close()
         scope.cancel()
     }
 
     private fun currentStatus(): WatchRelayStatus = model.session.status.value.toRelayStatus()
 
+    private fun publishStatus() {
+        _status.value = currentStatus()
+    }
+
     private fun handleCommand(action: Int): Boolean {
-        val accepted = action == 1 || action == 3
-        if (!accepted) return false
+        if (action != 1 && action != 3) return false
+        if (model.session.phase != ConnectionPhase.LIVE) return false
+        val current = model.session.status.value
+        if (action == 3 && current.isRecording) return false
+
         // Camera commands must be applied on the UI thread.
         activity.runOnUiThread {
-            val status = model.session.status.value
             when (action) {
                 1 -> model.pressShutter()
-                3 -> if (!status.isRecording) {
-                    model.setShootingMode(if (status.isPhoto) 0x01 else 0x17)
+                3 -> if (!model.session.status.value.isRecording) {
+                    model.setShootingMode(if (current.isPhoto) MODE_VIDEO else MODE_PHOTO)
                 }
             }
         }
@@ -99,6 +151,29 @@ class WatchRelayCoordinator(
             timecode = recordElapsedSec.toLong().coerceAtLeast(0L),
         )
     }
+
+    private fun localIpv4Address(): String? {
+        try {
+            val interfaces = NetworkInterface.getNetworkInterfaces() ?: return null
+            var fallback: String? = null
+            while (interfaces.hasMoreElements()) {
+                val network = interfaces.nextElement()
+                if (!network.isUp || network.isLoopback) continue
+                val addresses = network.inetAddresses
+                while (addresses.hasMoreElements()) {
+                    val address = addresses.nextElement()
+                    if (address !is Inet4Address || address.isLoopbackAddress) continue
+                    val host = address.hostAddress ?: continue
+                    if (host.startsWith("169.254.")) continue
+                    if (network.name == "wlan0" || network.name.startsWith("wlan")) return host
+                    if (fallback == null) fallback = host
+                }
+            }
+            return fallback
+        } catch (_: Exception) {
+            return null
+        }
+    }
 }
 
 data class WatchRelayStatus(
@@ -110,104 +185,73 @@ data class WatchRelayStatus(
     val timecode: Long,
 )
 
-private class WatchRelayFrameCapture(private val activity: Activity) {
-    private val handler = Handler(Looper.getMainLooper())
-    private var running = false
-    private var capturing = false
-    private var latest: ByteArray? = null
+private class WatchRelayFrameSink : AutoCloseable {
+    private val lock = Any()
+    private val encoderScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    private val tick = object : Runnable {
-        override fun run() {
-            if (!running) return
-            capture()
-            handler.postDelayed(this, 2_000L)
+    @Volatile private var latest: ByteArray? = null
+    private var lastAcceptedAt = 0L
+
+    /** Called by the live feed pump on the main thread; false keeps GPU readback idle. */
+    fun frameDue(): Boolean = synchronized(lock) {
+        SystemClock.elapsedRealtime() - lastAcceptedAt >= WatchRelayCoordinator.FRAME_INTERVAL_MS
+    }
+
+    fun submitNv21(bytes: ByteArray, width: Int, height: Int) {
+        if (!accept()) return
+        val copy = bytes.copyOf()
+        encoderScope.launch {
+            val jpeg = encodeNv21(copy, width, height)
+            if (jpeg != null) latest = jpeg
         }
     }
 
-    fun start() {
-        if (running) return
-        running = true
-        handler.post(tick)
-    }
-
-    fun stop() {
-        running = false
-        handler.removeCallbacks(tick)
-        capturing = false
+    fun submitBitmap(bitmap: Bitmap) {
+        if (!accept()) return
+        val copy = bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: return
+        encoderScope.launch {
+            try {
+                val output = ByteArrayOutputStream()
+                copy.compress(Bitmap.CompressFormat.JPEG, 58, output)
+                val bytes = output.toByteArray()
+                if (bytes.isNotEmpty()) latest = bytes
+            } finally {
+                copy.recycle()
+            }
+        }
     }
 
     fun latestJpeg(): ByteArray? = latest
 
-    private fun capture() {
-        if (capturing) return
-        val view = largestSurface(activity.window.decorView) ?: return
-        when (view) {
-            is SurfaceView -> {
-                if (view.width <= 0 || view.height <= 0 || !view.holder.surface.isValid) return
-                val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-                capturing = true
-                PixelCopy.request(view, bitmap, { result ->
-                    capturing = false
-                    if (result == PixelCopy.SUCCESS && running) finish(bitmap) else bitmap.recycle()
-                }, handler)
-            }
-            is TextureView -> {
-                if (!view.isAvailable) return
-                val bitmap = view.getBitmap(view.width, view.height) ?: return
-                finish(bitmap)
-            }
+    fun clear() {
+        synchronized(lock) {
+            lastAcceptedAt = 0L
+            latest = null
         }
     }
 
-    private fun finish(source: Bitmap) {
-        if (!running || source.width <= 0 || source.height <= 0) {
-            source.recycle()
-            return
-        }
-        val cropped = centerCrop16x9(source)
-        val scaled = Bitmap.createScaledBitmap(cropped, 320, 180, true)
-        val output = ByteArrayOutputStream()
-        scaled.compress(Bitmap.CompressFormat.JPEG, 58, output)
-        latest = output.toByteArray()
-        if (scaled !== cropped) scaled.recycle()
-        cropped.recycle()
+    override fun close() {
+        clear()
+        encoderScope.cancel()
     }
 
-    private fun centerCrop16x9(source: Bitmap): Bitmap {
-        val target = 16f / 9f
-        val ratio = source.width.toFloat() / source.height.toFloat()
-        val width: Int
-        val height: Int
-        if (ratio > target) {
-            height = source.height
-            width = (height * target).toInt().coerceAtLeast(1)
-        } else {
-            width = source.width
-            height = (width / target).toInt().coerceAtLeast(1)
-        }
-        val x = (source.width - width) / 2
-        val y = (source.height - height) / 2
-        return Bitmap.createBitmap(source, x, y, width, height)
+    private fun accept(): Boolean = synchronized(lock) {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastAcceptedAt < WatchRelayCoordinator.FRAME_INTERVAL_MS) return false
+        lastAcceptedAt = now
+        true
     }
 
-    private fun largestSurface(root: View): View? {
-        var best: View? = null
-        var bestArea = 0
-        fun visit(view: View) {
-            if (view.visibility != View.VISIBLE) return
-            if ((view is SurfaceView || view is TextureView) && view.width > 0 && view.height > 0) {
-                val area = view.width * view.height
-                if (area > bestArea) {
-                    best = view
-                    bestArea = area
-                }
-            }
-            if (view is ViewGroup) {
-                for (index in 0 until view.childCount) visit(view.getChildAt(index))
-            }
+    private fun encodeNv21(bytes: ByteArray, width: Int, height: Int): ByteArray? {
+        if (width <= 0 || height <= 0 || bytes.size < width * height * 3 / 2) return null
+        return try {
+            val output = ByteArrayOutputStream()
+            YuvImage(bytes, ImageFormat.NV21, width, height, null)
+                .compressToJpeg(Rect(0, 0, width, height), 58, output)
+            output.toByteArray().takeIf { it.isNotEmpty() }
+        } catch (_: Exception) {
+            null
         }
-        visit(root)
-        return best
     }
 }
 
@@ -216,29 +260,25 @@ private class WatchRelayServer(
     private val jpeg: () -> ByteArray?,
     private val command: (Int) -> Boolean,
 ) {
-    @Volatile private var publishedStatus: WatchRelayStatus? = null
-    @Volatile private var running = false
+    @Volatile
+    private var running = false
     private var socket: java.net.ServerSocket? = null
-    private var thread: Thread? = null
-
-    fun publishStatus(value: WatchRelayStatus) {
-        publishedStatus = value
-    }
 
     fun start() {
         if (running) return
         running = true
-        thread = Thread({
+        Thread({
             try {
                 val server = java.net.ServerSocket()
                 server.reuseAddress = true
-                server.bind(java.net.InetSocketAddress(8765))
+                server.bind(java.net.InetSocketAddress("0.0.0.0", WatchRelayCoordinator.PORT))
                 socket = server
                 while (running) {
                     val client = server.accept()
                     Thread { handle(client) }.start()
                 }
             } catch (_: Exception) {
+                running = false
             }
         }, "OpenPocketCine-WatchRelay").also { it.start() }
     }
@@ -252,6 +292,7 @@ private class WatchRelayServer(
     private fun handle(client: java.net.Socket) {
         try {
             client.use { socket ->
+                socket.soTimeout = 5_000
                 val input = java.io.BufferedInputStream(socket.getInputStream())
                 val output = java.io.BufferedOutputStream(socket.getOutputStream())
                 val requestLine = readLine(input) ?: return
@@ -275,7 +316,7 @@ private class WatchRelayServer(
                 } else ByteArray(0)
                 when {
                     parts[0] == "GET" && parts[1].startsWith("/ping") ->
-                        send(output, 200, "text/plain", "PONG".toByteArray())
+                        send(output, 200, "text/plain; charset=utf-8", "PONG".toByteArray())
                     parts[0] == "GET" && parts[1].startsWith("/status") ->
                         send(output, 200, "application/json; charset=utf-8", statusJson().toByteArray())
                     parts[0] == "GET" && parts[1].startsWith("/frame") -> {
@@ -285,19 +326,24 @@ private class WatchRelayServer(
                     }
                     parts[0] == "POST" && parts[1].startsWith("/command") -> {
                         val action = Regex("\"action\"\\s*:\\s*(\\d+)")
-                            .find(String(body))?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 3
+                            .find(String(body))?.groupValues?.getOrNull(1)?.toIntOrNull() ?: -1
                         val accepted = command(action)
-                        send(output, 200, "application/json; charset=utf-8",
-                            "{\"accepted\":$accepted,\"recording\":false,\"errorCode\":${if (accepted) 0 else 4}}".toByteArray())
+                        val current = status()
+                        val response = "{\"accepted\":$accepted,\"recording\":${current.recording}," +
+                            "\"photo\":${current.photo},\"errorCode\":${if (accepted) 0 else 4}}"
+                        send(output, 200, "application/json; charset=utf-8", response.toByteArray())
                     }
+                    parts[0] == "OPTIONS" ->
+                        send(output, 200, "text/plain", ByteArray(0))
                     else -> send(output, 404, "text/plain", "NOT FOUND".toByteArray())
                 }
             }
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        }
     }
 
     private fun statusJson(): String {
-        val value = publishedStatus ?: status()
+        val value = status()
         val tc = value.timecode + if (value.recording) 2L else 0L
         return "{\"connected\":${value.connected},\"recording\":${value.recording},\"photo\":${value.photo}," +
             "\"battery\":${value.battery},\"storage\":${value.storage},\"timecode\":$tc}"
@@ -308,18 +354,28 @@ private class WatchRelayServer(
         var previous = -1
         while (true) {
             val current = input.read()
-            if (current < 0) return if (out.size() == 0) null else out.toString("UTF-8")
+            if (current < 0) return if (out.size() == 0) null else trimLineEnding(out.toByteArray())
             if (previous == '\r'.code && current == '\n'.code) {
-                val bytes = out.toByteArray()
-                return String(bytes, 0, (bytes.size - 1).coerceAtLeast(0), Charsets.UTF_8)
+                return trimLineEnding(out.toByteArray())
             }
             out.write(current)
             previous = current
         }
     }
 
+    private fun trimLineEnding(bytes: ByteArray): String {
+        var end = bytes.size
+        while (end > 0 && (bytes[end - 1] == '\r'.code.toByte() || bytes[end - 1] == '\n'.code.toByte())) end--
+        return String(bytes, 0, end, Charsets.UTF_8)
+    }
+
     private fun send(output: java.io.OutputStream, code: Int, type: String, body: ByteArray) {
-        val reason = when (code) { 200 -> "OK"; 404 -> "Not Found"; 503 -> "Service Unavailable"; else -> "Error" }
+        val reason = when (code) {
+            200 -> "OK"
+            404 -> "Not Found"
+            503 -> "Service Unavailable"
+            else -> "Error"
+        }
         val header = "HTTP/1.1 $code $reason\r\n" +
             "Content-Type: $type\r\n" +
             "Content-Length: ${body.size}\r\n" +

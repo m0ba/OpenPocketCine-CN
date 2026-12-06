@@ -1,156 +1,175 @@
 # OpenPocketCine-CN 完整实施方案
 
-> 目标：把 Pocket Wrist Bridge 的中继能力深度集成进 OpenPocketCine Android App，并发布一个适合个人测试、可直接安装的开源中文版本；同时提供 Watch S3 手表端 App、GitHub Actions 构建和完整小白安装教程。
+> 目标：在 Xiaomi 14 上运行一个深度集成手表中继的 OpenPocketCine Android App，在 Xiaomi Watch S3 上运行一个可安装的 Vela Quick App，实现 **2 秒 1 帧 JPEG 取景 + 拍照 + 开始/停止录制 + 拍照/视频模式切换**。
+>
+> 本文是实施和验收的唯一主计划。每完成一项，同步更新 `PROGRESS.md`。方案允许根据 Actions、真机和固件结果调整，但不得把低帧率预览宣称为 30fps 直播。
 
 ---
 
-## 1. 项目定位
+## 1. 结论先行
 
-### 1.1 目标用户
-
-- 使用 Xiaomi 14 / Android 手机
-- 使用 Xiaomi Watch S3
-- 使用 DJI Osmo Pocket 4 Pro（兼容 Pocket 4 / Pocket 3）
-- 希望手表显示低帧率取景画面，并能控制拍照、录制和模式切换
-- 接受测试版软件和个人侧载，不要求上架应用商店
-
-### 1.2 明确不做
-
-- 不做 30fps 视频直播
-- 不做手表直连 DJI 相机 Wi-Fi
-- 不做正式应用商店签名和上架
-- 不修改 DJI 相机固件
-- 不绕过 DJI 的账号、激活或固件限制
-
-### 1.3 30fps 限制
-
-Watch S3 的 Vela Quick App 没有 `<video>` 组件，也没有开放视频解码接口。  
-当前只能通过 `<image>` + HTTP 获取 JPEG。
-
-因此：
-
-- 预览固定为 **2 秒 1 帧**
-- 不提供 30fps 选项
-- 如果用户需要 30fps，必须换硬件或使用手机/专业监视器
-
----
-
-## 2. 总体架构
+### 1.1 已经确定的技术路线
 
 ```text
 DJI Osmo Pocket 4 Pro
         │
-        │ Wi-Fi + DUML
+        │ Bluetooth/DUML + 相机 Wi-Fi
         ▼
-┌─────────────────────────────────────┐
-│ OpenPocketCine-CN Android App       │
-│                                     │
-│  Camera Session                     │
-│    ├─ 实时画面                      │
-│    ├─ CameraStatus                  │
-│    └─ AppModel                      │
-│                                     │
-│  Watch Relay Module                 │
-│    ├─ HTTP Server :8765             │
-│    ├─ /status                       │
-│    ├─ /frame_small.jpg              │
-│    └─ /command                      │
-└──────────────────┬──────────────────┘
-                   │
-                   │ 手机共享网络 / HTTP
-                   ▼
-┌─────────────────────────────────────┐
-│ Xiaomi Watch S3 Vela Quick App      │
-│                                     │
-│  模式选择                            │
-│    ├─ 视频预览                      │
-│    └─ 操作模式                      │
-│                                     │
-│  视频预览：2 秒 1 帧 + 控制          │
-│  操作模式：模式按钮 + 开始/停止       │
-└─────────────────────────────────────┘
+OpenPocketCine Android App
+  ├─ 真实 CameraStatus / AppModel
+  ├─ Watch Relay HTTP Server :8765
+  │    ├─ GET  /ping
+  │    ├─ GET  /status
+  │    ├─ GET  /frame_small.jpg
+  │    └─ POST /command
+        │
+        │ 手机与手表处于同一网络
+        ▼
+Xiaomi Watch S3 Vela Quick App
+  ├─ 视频预览模式：2 秒 1 帧 JPEG
+  └─ 操作模式：模式切换 + 拍照/录制 + 计时
 ```
 
-### 2.1 为什么不再使用独立 Bridge App
+### 1.2 为什么是 2 秒 1 帧
 
-现有独立 Bridge 依赖：
+Watch S3 的 Vela Quick App 目前没有可用的视频播放组件，也没有对第三方开放的实时 HEVC 解码接口。可行的稳定方案是让手机把实时画面采样成 JPEG，手表通过 `<image>` 轮询显示。
 
-- MediaProjection 屏幕共享
-- AccessibilityService 模拟点击
-- 第二个手机 App
+因此：
 
-正式集成后：
+- 固定 **2 秒 1 帧**；
+- 不提供 30fps、24fps、6fps 等选项；
+- 不承诺音频、连续视频或低延迟图传；
+- 2 秒刷新是稳定性优先，不是网络带宽不足。
 
-- 不需要 MediaProjection
-- 不需要无障碍服务
-- 不需要第二个 App
-- 直接读取 OpenPocketCine 的相机状态
-- 直接调用 `AppModel.pressShutter()`
-- 直接调用 `AppModel.setShootingMode()`
+### 1.3 个人测试版的签名策略
 
-这比屏幕共享和模拟点击稳定得多。
+- Android：使用 Gradle debug APK，直接侧载；
+- Watch：使用 `aiot build` 自带的 debug RPK 签名；
+- 不配置正式签名 Secrets；
+- 不上架应用商店；
+- 不修改 DJI 固件，不绕过相机激活或账号限制。
 
 ---
 
-## 3. Android App 集成设计
+## 2. 当前仓库状态
 
-### 3.1 新增模块
-
-建议新增：
+仓库地址：
 
 ```text
-Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/watch/
-  WatchRelayCoordinator.kt
-  WatchRelayServer.kt
-  WatchRelayStatus.kt
-  WatchRelayFrameSource.kt
-  WatchRelayCommandHandler.kt
-  WatchRelaySettings.kt
-  WatchRelayScreen.kt
+https://github.com/m0ba/OpenPocketCine-CN
 ```
 
-### 3.2 WatchRelayCoordinator
-
-职责：
-
-- 绑定当前 `AppModel`
-- 在相机进入 Live 后启动 HTTP 服务
-- 在 App 进入后台或断开相机后停止服务
-- 维护当前状态快照
-- 处理手表命令
-- 控制画面采样频率
-
-建议生命周期：
+分支：
 
 ```text
-MainActivity.onStart
-  → coordinator.activate()
-
-MainActivity.onStop
-  → coordinator.deactivate()
-
-CameraSession LIVE
-  → coordinator.setCameraReady(true)
-
-CameraSession 断开
-  → coordinator.setCameraReady(false)
+cn-integration
 ```
 
-### 3.3 HTTP 接口
+当前已经具备：
 
-保持当前协议，减少手表端改动：
+- [x] 上游 OpenPocketCine 源码导入；
+- [x] Android App 内置 `watch/` 中继源码；
+- [x] Watch S3 页面、状态轮询和命令发送；
+- [x] Watch S3 固定 2 秒 1 帧；
+- [x] Android 端 `/ping`、`/status`、`/frame_small.jpg`、`/command`；
+- [x] Android 端手表中继设置面板（开关、IP、复制地址、状态）；
+- [x] Watch RPK GitHub Actions；
+- [x] Android debug APK GitHub Actions；
+- [x] 手动 Release workflow；
+- [x] 中文安装、排错和方案文档初稿；
+- [x] Android 最新代码 Actions 编译确认；
+- [x] Pre-release 中 APK/RPK/SHA256 可下载确认；
+- [x] 测试包 `cn-v0.1.7` 已生成；
+- [x] Xiaomi 14 真机安装确认；
+- [x] Watch S3 真机安装确认；
+- [x] Android 已连接 HaoPocket4pro 并返回真实相机画面；
+- [x] `/ping`、`/status`、`/frame_small.jpg` 真机验证通过。
+- [x] 拍照、录制、模式切换真机确认；
+- [x] 连续运行 30 分钟确认（用户真机确认）；
+- [ ] OpenCine 共享 UI 全量汉化确认（独立工作包）。
 
-#### GET /ping
+> 当前最重要的风险不是“能不能编译”，而是相机固件差异、手机到手表网络是否互通、以及 Watch 端 JPEG 刷新稳定性。最终完成标准以真机测试为准。
 
-返回：
+---
+
+## 3. 目录和职责
+
+```text
+OpenPocketCine-CN/
+├─ Apps/Android/app/src/main/kotlin/com/opencapture/openpocketcine/
+│  ├─ MainActivity.kt
+│  └─ watch/
+│     ├─ WatchRelayCoordinator.kt   # HTTP、状态、命令、2 秒抓帧
+│     └─ WatchRelayPanel.kt         # 手机端设置面板
+├─ watch/
+│  ├─ src/pages/index/index.ux       # 手表主界面和网络逻辑
+│  ├─ src/manifest.json              # Quick App 配置和权限
+│  └─ dist/*.rpk                     # 构建产物，不提交构建缓存
+├─ .github/workflows/
+│  ├─ android-debug.yml              # APK 构建
+│  ├─ watch-rpk.yml                  # RPK 构建
+│  └─ release-test.yml               # 测试 Pre-release
+├─ docs/zh-CN/
+│  ├─ IMPLEMENTATION_PLAN.md         # 本文
+│  ├─ install-android.md
+│  ├─ install-watch.md
+│  └─ troubleshooting.md
+├─ PROGRESS.md
+└─ README.zh-CN.md
+```
+
+---
+
+## 4. Android 端设计
+
+### 4.1 生命周期
+
+`WatchRelayCoordinator` 由 `MainActivity` 创建：
+
+```text
+onCreate  → new WatchRelayCoordinator(activity, model)
+onStart   → startIfEnabled()
+onStop    → stop()
+onDestroy → close()
+```
+
+原则：
+
+- App 在前台时才监听端口；
+- App 进入后台后停止 HTTP 服务，避免后台耗电和网络暴露；
+- 用户关闭“手表遥控”开关后，不在 `onStart()` 自动重新打开；
+- 相机未连接时仍可访问 `/ping` 和 `/status`，方便排错；
+- 只有相机进入 `LIVE` 后才允许控制命令。
+
+### 4.2 手机端设置面板
+
+在主界面右上角显示一个小型入口：
+
+- 显示是否开启；
+- 显示 Relay 是否运行；
+- 显示当前可用的手机 IPv4 和端口；
+- 复制完整的 `http://手机IP:8765`；
+- 显示相机是否连接；
+- 开关 `Switch` 控制是否启用；
+- 在 Live View 中隐藏面板，避免遮挡相机控制。
+
+IP 获取优先使用 `wlan*` 接口，找不到时再使用第一个非回环 IPv4 地址。手机和手表必须处于同一可路由网络。
+
+### 4.3 HTTP 协议
+
+#### `GET /ping`
+
+成功：
 
 ```text
 PONG
 ```
 
-#### GET /status
+用途：手机浏览器、手表和排错工具快速确认服务存在。
 
-返回 JSON：
+#### `GET /status`
+
+返回 `application/json`：
 
 ```json
 {
@@ -163,25 +182,29 @@ PONG
 }
 ```
 
-字段来源：
+字段约定：
 
-- `connected`：相机当前是否 Live
-- `recording`：`CameraStatus.isRecording`
-- `photo`：`CameraStatus.isPhoto`
-- `battery`：`CameraStatus.batteryPercent`
-- `storage`：`storageFreeMb / storageTotalMb`
-- `timecode`：`recordElapsedSec`，显示时加 2 秒补偿
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `connected` | Bool | 相机是否处于 `LIVE` |
+| `recording` | Bool | 是否正在录制 |
+| `photo` | Bool | 当前是否拍照模式 |
+| `battery` | Int | 相机电量，`-1` 表示未知 |
+| `storage` | Int | 相机剩余空间百分比，`-1` 表示未知 |
+| `timecode` | Number | 录制秒数；服务端在录制时加 2 秒补偿 |
 
-#### GET /frame_small.jpg
+#### `GET /frame_small.jpg`
 
-返回固定尺寸 JPEG：
+返回固定 JPEG：
 
-- 320×179 或 320×180
-- 质量约 50–60
-- 2 秒更新一次
-- 不返回手机 UI，只返回相机预览
+- 320 × 180；
+- 16:9 居中裁切；
+- JPEG 质量约 58；
+- 画面最多每 2 秒更新一次；
+- 响应 `Cache-Control: no-store`，避免手表显示旧缓存；
+- 没有有效画面时返回 HTTP 503 和 `NO FRAME`。
 
-#### POST /command
+#### `POST /command`
 
 请求：
 
@@ -189,578 +212,480 @@ PONG
 {"action": 1}
 ```
 
-动作定义：
+动作：
 
-| action | 功能 |
+| action | 行为 |
 |---:|---|
-| 1 | 开始/停止录制，或拍照 |
-| 3 | Photo / Video 模式切换 |
+| 1 | 当前为视频模式：开始/停止录制；当前为拍照模式：拍照 |
+| 3 | 在 Photo / Video 之间切换；录制中拒绝 |
 
-模式值：
+成功示例：
 
-- Video：`ShootingMode.video.rawValue = 0x01`
-- Photo：`ShootingMode.photo.rawValue = 0x17`
-- 录制中禁止切换模式
-
-### 3.4 画面来源
-
-优先级：
-
-1. OpenPocketCine 自身的实时预览 SurfaceView
-2. OpenCine decoder readback
-3. 最后才考虑屏幕截图
-
-首选实现：
-
-- 在 Live 页面找到相机的 `SurfaceView`
-- 每 2 秒用 `PixelCopy` 取一张画面
-- 中心裁切为固定比例
-- 缩放为 320×180
-- JPEG 压缩
-- 写入 `latestJpeg`
-
-如果 PixelCopy 出现黑帧：
-
-- 改接 OpenCine `LiveFeedEffectsSession` 或 decoder readback
-- 不要用 MediaProjection 替代
-- 不要用反复截图掩盖问题
-
-### 3.5 控制实现
-
-直接调用现有 AppModel：
-
-```kotlin
-model.pressShutter()
-model.setShootingMode(0x01) // Video
-model.setShootingMode(0x17) // Photo
+```json
+{"accepted":true,"recording":false,"photo":true,"errorCode":0}
 ```
 
-注意：
+拒绝示例：
 
-- 录制中不得切换模式
-- 拍照模式下 `pressShutter()` 执行拍照
-- 视频模式下 `pressShutter()` 执行开始/停止录制
-- 保留 OpenPocketCine 原有的录制确认逻辑，或在手表遥控设置中提供“跳过确认”选项
+```json
+{"accepted":false,"recording":false,"photo":false,"errorCode":4}
+```
 
-### 3.6 App 内设置页
+### 4.4 画面抓取
 
-新增“手表遥控”设置：
+当前实现从 OpenCine Live Feed 的 320×180 NV21 face tap 取帧：
 
-- 开启/关闭手表遥控
-- 显示本机 IP
-- 显示端口 8765
-- 显示当前连接状态
-- 显示最近一次手表请求时间
-- 显示支持的相机型号
-- 提供“复制地址”
-- 提供“显示配对二维码”作为后续扩展
+1. Live View 主画面已经由 Vulkan/GLES 渲染；
+2. `FaceFramePump` 在 Relay 开启时按需请求 320×180 NV21；
+3. Android 端把 NV21 复制到后台线程，使用 `YuvImage` 压缩为 JPEG；
+4. 缓存最新 JPEG 供 HTTP 线程读取。
 
-### 3.7 安全边界
+约束：
 
-个人测试版可以简化，但仍应：
+- 不抓取手机 UI，不使用 `SurfaceView` PixelCopy；
+- 抓帧固定 2 秒；FaceFramePump 可以更高频请求，但 Relay sink 只接受每 2 秒一帧；
+- JPEG 编码在 `Dispatchers.Default`，不阻塞相机 UI 线程；
+- 断开或关闭 Relay 时清空缓存帧；
+- 该路径避免 PixelCopy 与 Compose/SurfaceView 合成器抢帧造成的全屏闪烁。
 
-- 只监听局域网
-- 不返回账号、Wi-Fi 密码、相机序列号
-- 不把视频原始文件暴露到 HTTP
-- HTTP 只提供低清预览和控制命令
-- 默认关闭手表遥控，由用户手动开启
+### 4.5 命令处理
+
+命令由 HTTP 线程接收，但相机控制切回主线程执行：
+
+```text
+HTTP thread
+  → validate action
+  → validate connection and state
+  → runOnUiThread
+      → AppModel.pressShutter()
+      → 或 AppModel.setShootingMode(raw)
+```
+
+Pocket 4 / 4 Pro 的模式 raw 值：
+
+- Photo：`0x17`；
+- Video：`0x01`。
+
+Pocket 3 / Nano 的 Photo raw 值不同（Pocket 3 / Nano 为 `0x05`）。本版手表遥控优先适配 Xiaomi 14 + Pocket 4 Pro，Pocket 3/Nano 的模式切换需要另做机型分支验证。
+
+保护规则：
+
+- 相机不是 `LIVE`：拒绝；
+- 录制中切换模式：拒绝；
+- 非 1/3 动作：拒绝；
+- Watch 端只显示“已发送”，真正的失败以 `/status` 和手表按钮状态为准。
 
 ---
 
-## 4. Watch S3 端设计
+## 5. Watch S3 端设计
 
-### 4.1 页面结构
+### 5.1 页面结构
 
-```text
-首页
-  ├─ 视频预览
-  └─ 操作模式
-```
+#### 菜单页
 
-#### 首页
+- 标题：`POCKET WRIST`；
+- 入口一：`视频预览`；
+- 入口二：`操作模式`；
+- 右上角设置按钮；
+- 底部显示连接状态和相机电量。
 
-- 标题：POCKET WRIST
-- 两个模式卡片：
-  - 视频预览
-  - 操作模式
-- 底部状态：
-  - 已连接
-  - 相机电量
+#### 服务器设置页
 
-#### 视频预览
+- 输入手机 IP 地址；
+- 自动补 `http://`；
+- 默认端口 `8765`；
+- 保存到 `@system.storage`；
+- 保存后回到菜单。
 
-- 固定尺寸 2 秒/帧 JPEG
-- 状态胶囊
-- 模式按钮
-- 开始/停止/拍照按钮
-- 返回按钮放在顶部状态位置
+#### 视频预览模式
+
+- 顶部返回按钮；
+- 固定尺寸 16:9 预览；
+- 左上角显示 VIDEO/PHOTO/REC 状态；
+- 中间偏下两个按钮：
+  - `视频/拍照`：切换模式；
+  - `开始/停止/拍照`：执行动作；
+- 底部显示连接状态；
+- 画面不使用自适应尺寸，避免放大缩小。
 
 #### 操作模式
 
-- 不显示画面
-- 显示录制时间（拍照模式隐藏）
-- 拍照模式显示大号相机图标
-- 模式按钮
-- 开始/停止/拍照按钮
-- 底部连接状态
+- 顶部返回按钮；
+- 拍照模式：中间大号相机图标，不显示录制时间；
+- 视频模式：显示大号计时器和当前模式；
+- 下方两个按钮：模式切换、开始/停止；
+- 没有多余说明文字；
+- 底部状态条保留。
 
-### 4.2 服务器地址
+### 5.2 轮询与状态机
 
-当前硬编码 IP 不可公开使用。
+手表每秒请求 `/status`：
 
-v1 方案：
+```text
+Poll /status
+  ├─ code 200 → 更新 connected / battery / photo / recording / timecode
+  ├─ 网络失败 → 显示“连接中”
+  └─ 1 秒后继续
+```
 
-- 手表设置页提供“服务器地址”
-- 输入手机 IP 和端口
-- 默认端口 8765
-- 使用 `@system.storage` 保存最近一次地址
-- 显示最近连接状态
+预览页面每 2 秒请求 `/frame_small.jpg`：
 
-v2 方案：
+```text
+Poll frame
+  ├─ 预览页 → 更新 src
+  ├─ 非预览页 → 停止 frame timer
+  └─ 离开 App → 停止 status/frame timer
+```
 
-- 使用 Xiaomi Interconnect 自动下发 IP
-- 需要 Quick App 和 Android App 使用相同包名和签名
-- 作为后续优化，不阻塞 v1
+录制计时：
 
-### 4.3 预览刷新
+- 服务端在录制状态返回 `timecode` 时增加 2 秒补偿；
+- 手表收到第一次 `recording=true` 后记录本地起始时间；
+- 后续显示 `max(服务端时间, 本地计时)`；
+- 停止录制后清零；
+- 拍照模式不显示计时。
 
-- 固定 2 秒/帧
-- 单图模式，不使用双缓冲
-- 固定尺寸和 `object-fit: cover`
-- 不使用 `responseType: "file"`
-- 图片加载失败时保留上一帧
+### 5.3 布局原则
+
+- 以 233 设计宽度为基准；
+- 所有控件在圆形屏幕安全区域内；
+- 固定预览 `190 × 107`，不允许图片比例改变布局；
+- 顶部返回条、底部状态条使用绝对定位，避免挤压预览；
+- 两个主按钮放在画面下方、接近圆形屏幕中心；
+- 预览图片使用 `object-fit: cover`；
+- JPEG 更新只在固定尺寸 `<image>` 内替换，避免尺寸抖动。
 
 ---
 
-## 5. 完整汉化方案
+## 6. 本地构建
 
-### 5.1 原则
-
-- 默认英文资源保留
-- 新增简体中文资源
-- 中文系统自动显示中文
-- 技术缩写保留英文：
-  - ISO
-  - WB
-  - AF-C
-  - REC
-  - LUT
-  - H.265
-  - 4K
-  - 60p
-
-### 5.2 汉化范围
-
-必须覆盖：
-
-- App 首页
-- 相机连接/配对
-- 实时监看
-- 设置
-- 录制确认
-- 错误提示
-- 权限说明
-- 手表遥控设置
-- 安装教程
-- 常见问题
-
-### 5.3 资源结构
-
-```text
-app/src/main/res/values/strings.xml
-app/src/main/res/values-zh-rCN/strings.xml
-```
-
-如果 OpenCine 共享模块存在硬编码：
-
-- 先 fork `OpenCine` 为 `OpenCine-CN`
-- 在共享模块增加中文资源
-- 将 OpenPocketCine-CN 固定到该 commit
-- 不直接修改上游仓库
-
-### 5.4 汉化审计
-
-新增脚本：
-
-```text
-tools/audit-strings.py
-```
-
-功能：
-
-- 扫描 Kotlin/Swift/Compose 中硬编码英文
-- 输出文件、行号、文本
-- 标记已翻译/未翻译
-- 生成汉化进度报告
-
----
-
-## 6. 仓库结构
-
-建议仓库：
-
-```text
-m0ba/OpenPocketCine-CN
-```
-
-结构：
-
-```text
-OpenPocketCine-CN/
-  Apps/Android/                 OpenPocketCine Android
-  watch/                        Watch S3 Vela App
-  docs/
-    zh-CN/
-      install-android.md
-      install-watch.md
-      troubleshooting.md
-      watch-relay.md
-      localization.md
-  tools/
-    bootstrap.sh
-    install-watch.sh
-    audit-strings.py
-    verify-build.sh
-  patches/
-    opencine-zh-CN/
-  .github/workflows/
-    android-debug.yml
-    watch-rpk.yml
-    release-test.yml
-  LICENSE
-  NOTICE
-  README.md
-  README.zh-CN.md
-  opencine-pins.txt
-```
-
-### 6.1 与上游关系
-
-建议：
-
-- fork `erik-sutton95/OpenPocketCine`
-- 保留 Apache-2.0 许可证和上游历史
-- 增加 `upstream` remote
-- 我们的修改放在 `main`
-- 后续定期合并上游
-- README 明确标注“非官方中文测试版”
-
-### 6.2 OpenCine 依赖
-
-上游要求 sibling checkout：
-
-```text
-../OpenCine
-```
-
-提供脚本：
+### 6.1 Watch RPK
 
 ```bash
-tools/bootstrap.sh
+cd watch
+npm ci
+npm run build
 ```
 
-自动完成：
+产物：
 
-- clone OpenPocketCine-CN
-- clone OpenCine-CN 到 sibling
-- checkout 固定 commit
-- 安装 Android SDK / JDK 检查
-- 安装 watch npm 依赖
+```text
+watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.9.rpk
+```
 
----
+本机验证：
 
-## 7. GitHub Actions 方案
+```bash
+test -s watch/dist/*.rpk
+```
 
-个人测试版不需要正式签名。
+### 6.2 Android APK
 
-### 7.1 Android Debug 构建
+Android 构建依赖同一源仓库中的 Swift 核心和固定版本的 OpenCine：
 
-文件：
+```bash
+cd Apps/Android
+./gradlew :app:assembleDebug
+```
+
+产物：
+
+```text
+Apps/Android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+如果本机没有 OpenCine 兄弟目录，使用 Actions 构建，不要在用户机器上全局安装工具链：
 
 ```text
 .github/workflows/android-debug.yml
 ```
 
-流程：
+### 6.3 不需要签名 Secrets
 
-- checkout 仓库
-- checkout OpenCine-CN 固定 commit
-- 安装 JDK 17
-- 安装 Android SDK 35
-- 运行 `./gradlew :app:assembleDebug`
-- 上传 APK artifact
+本测试方案不配置：
 
-产物：
+- keystore；
+- Play 上传签名；
+- 正式证书；
+- GitHub Secrets。
 
-```text
-OpenPocketCine-CN-debug.apk
-```
-
-说明：
-
-- APK 仍然会自动使用 Android debug keystore 签名
-- 不需要用户提供 release keystore
-- 可直接侧载安装
-
-### 7.2 Watch RPK 构建
-
-文件：
-
-```text
-.github/workflows/watch-rpk.yml
-```
-
-流程：
-
-- Node.js 20
-- `cd watch && npm ci`
-- `npm run build`
-- 上传 RPK artifact
-
-产物：
-
-```text
-com.opencapture.openpocketcine.debug.<version>.rpk
-```
-
-说明：
-
-- RPK 使用 Vela 工具链默认 debug 签名
-- 不需要正式发布证书
-- 通过 Mi Fitness 调试页安装
-
-### 7.3 Release 测试包
-
-文件：
-
-```text
-.github/workflows/release-test.yml
-```
-
-触发：
-
-- 手动 `workflow_dispatch`
-- tag `test-v*`
-
-流程：
-
-- 构建 APK
-- 构建 RPK
-- 生成 SHA256
-- 创建 GitHub Pre-release
-- 上传：
-  - Android debug APK
-  - Watch debug RPK
-  - 中文安装说明
-  - SHA256 文件
-
-不配置任何签名 Secrets。
+Debug APK 和 debug RPK 仅用于个人测试。
 
 ---
 
-## 8. 本地构建
+## 7. GitHub Actions 和发布
 
-### 8.1 Android
+### 7.1 Watch workflow
 
-```bash
-cd OpenPocketCine-CN/Apps/Android
-./gradlew :app:assembleDebug
+手动运行：
+
+```text
+Actions → Build Watch RPK → Run workflow → cn-integration
 ```
 
-### 8.2 Watch
+验证：
 
-```bash
-cd OpenPocketCine-CN/watch
-npm ci
-npm run build
+- `npm ci` 成功；
+- `npm run build` 成功；
+- `watch/dist/*.rpk` 存在；
+- artifact `watch-rpk` 可下载。
+
+### 7.2 Android workflow
+
+手动运行：
+
+```text
+Actions → Build Android Debug APK → Run workflow → cn-integration
 ```
 
-### 8.3 一键检查
+验证：
 
-```bash
-tools/verify-build.sh
+- pinned OpenCine checkout 成功；
+- Android SDK 37 / NDK 28.2 安装成功；
+- `./gradlew :app:assembleDebug` 成功；
+- artifact `android-debug-apk` 可下载。
+
+### 7.3 Pre-release
+
+触发方式：在 Actions 页面手动运行 `Build Test Release`，填写测试 tag，例如：
+
+```text
+cn-v0.1.7
 ```
 
-检查：
+Release workflow 只使用手动 dispatch，避免 Action 自己创建 tag 后再次触发同一 workflow。
 
-- Android 编译
-- Watch RPK 构建
-- 文件存在
-- SHA256
-- 安装包版本号
+也可以在确认 workflow 不会递归触发的前提下，用 GitHub Release 页面手动创建 tag。
+
+Release 必须包含：
+
+- `OpenPocketCine-CN-*.apk`；
+- `*.rpk`；
+- `SHA256SUMS.txt`；
+- 中文说明。
+
+验证下载：
+
+```bash
+sha256sum -c SHA256SUMS.txt
+```
 
 ---
 
-## 9. 小白安装教程目录
+## 8. Xiaomi 14 安装
+
+1. 从 Pre-release 下载 APK；
+2. 在系统设置允许“未知来源”或文件管理器安装；
+3. 安装 APK；
+4. 打开 App，授予蓝牙、附近设备、Wi-Fi 权限；
+5. 打开 Pocket 4 Pro 的蓝牙和 Wi-Fi；
+6. 在 OpenPocketCine 中完成配对；
+7. 进入 Live View；
+8. 打开“操作设置”，在“链路”右侧进入“手表遥控”；
+9. 记录服务器地址，例如 `http://192.168.1.100:8765`；
+10. 用手机浏览器打开该地址的 `/ping` 和 `/status` 自检；
+11. 保持 App 在前台，不要锁屏。
+
+---
+
+## 9. Watch S3 安装
+
+### 9.1 准备
+
+- Watch S3 与 Xiaomi 14 已配对；
+- 手机和手表在同一网络；
+- 手机开启开发者选项和 USB 调试；
+- 使用 `xiaomi-band-development` 或可用的 Mi Fitness Third App Support 调试页；
+- 不需要正式签名。
+
+### 9.2 安装 RPK
+
+1. 从 Pre-release 下载 `.rpk`；
+2. 打开手机端 Third App Support 调试页；
+3. 选择 RPK 文件；
+4. 等待手表显示安装成功；
+5. 在手表应用列表打开 `OpenPocketCine 手表遥控`。
+
+### 9.3 首次配置
+
+1. 手机 App 打开“操作设置” → “手表遥控”；
+2. 复制服务器地址；
+3. 手表进入设置页；
+4. 粘贴或输入服务器地址；
+5. 保存；
+6. 返回菜单；
+7. 选择“视频预览”；
+8. 确认画面每 2 秒更新；
+9. 回到操作模式测试按钮。
+
+---
+
+## 10. 真机验收矩阵
 
 ### Android
 
-1. 下载 APK
-2. 允许未知来源安装
-3. 安装 OpenPocketCine-CN
-4. 连接 Pocket 4P
-5. 打开“手表遥控”
-6. 记下手机 IP 和端口
-7. 保持 App 前台
+- [x] debug APK 可安装；
+- [x] App 启动不崩溃；
+- [x] `/ping` 返回 `PONG`；
+- [x] `/status` 返回真实相机状态；
+- [x] `/frame_small.jpg` 返回 JPEG；
+- [x] 拍照命令成功，相机媒体库出现新 JPEG；
+- [x] 手表端拍照/视频功能正常（用户真机确认）；
+- [x] 录制开始命令成功（`recording=true`）；
+- [x] 录制停止命令成功（`recording=false`），相机媒体库出现 0:02 MP4；
+- [x] Photo/Video 切换成功（`photo=true/false` 往返）；
+- [ ] 断开相机后返回错误而不是假成功。
 
 ### Watch
 
-1. 安装 RPK
-2. 通过 Mi Fitness 调试页侧载
-3. 打开手表 App
-4. 输入手机 IP
-5. 选择视频预览或操作模式
-6. 保持手机和手表连接
+- [x] RPK 可安装；
+- [x] 桌面图标/名称正常；
+- [ ] 服务器地址保存成功；
+- [ ] 预览画面固定大小；
+- [x] 画面约每 2 秒刷新（用户真机确认）；
+- [ ] 预览页返回按钮可点击；
+- [x] 操作模式按钮可用（用户真机确认功能正常）；
+- [ ] 拍照模式不显示录制时间；
+- [ ] 视频模式计时递增；
+- [x] 手表端屏幕常亮已由 0.4.9 增加；
+- [ ] 手表端没有因 2 秒刷新重启。
 
-### 常见问题
+### 端到端
 
-- 手表连接不上
-- 手机 IP 变了
-- 手表黑屏
-- 画面不刷新
-- 录制没有反应
-- 模式切换失败
-- 手表重启
-- 固件版本不支持
-
----
-
-## 10. 测试计划
-
-### 10.1 Android
-
-- 构建成功
-- 安装成功
-- 相机连接
-- 中文资源显示
-- HTTP 8756 端口可访问
-- `/status` 返回正确
-- `/frame_small.jpg` 返回 320×180 JPEG
-- `/command` 控制录制/模式
-
-### 10.2 Watch
-
-- RPK 安装成功
-- 首页模式选择
-- 视频预览显示
-- 2 秒刷新
-- 操作模式显示
-- 拍照模式隐藏时间并显示图标
-- 录制时间递增
-- 返回按钮可点击
-- 连续运行 30 分钟不重启
-
-### 10.3 端到端
-
-- 手机 + 手表 + Pocket 4P
-- 拍照
-- 开始/停止录制
-- Video/Photo 切换
-- 网络断开重连
-- 手机 IP 变化
-- App 后台/前台切换
+- [ ] 手机 + 手表 + Pocket 4 Pro 同时在线；
+- [ ] 拍照一张；
+- [ ] 录制 10 秒并停止；
+- [ ] 切换 Photo/Video；
+- [ ] 手机 IP 变化后重新配置；
+- [ ] 断开 Wi-Fi 后重连；
+- [x] 连续运行 30 分钟不重启（用户真机确认）。
 
 ---
 
-## 11. 风险与应对
+## 11. 已知限制与风险
 
-| 风险 | 应对 |
-|---|---|
-| OpenPocketCine 依赖 OpenCine 源码 | 固定 commit + bootstrap 脚本 |
-| Android 构建需要 NDK/Swift 工具链 | 复用上游 CI 脚本 |
-| 共享 OpenCine 有大量硬编码 | fork OpenCine-CN |
-| PixelCopy 黑帧 | 改用 decoder readback |
-| 手表 IP 变化 | v1 手动配置，v2 Interconnect |
-| 手表高帧率重启 | 固定 2 秒/帧 |
-| 上游更新导致冲突 | 保留 upstream remote，分批合并 |
-| GitHub Actions 时间过长 | 缓存 Gradle/npm，拆分 Android/Watch workflow |
-
----
-
-## 12. 里程碑
-
-### M1：仓库和构建基线
-
-- 创建 `OpenPocketCine-CN`
-- fork 上游
-- 导入 watch 原型
-- 跑通 Android Debug 构建
-- 跑通 Watch RPK 构建
-
-### M2：深度集成 Watch Relay
-
-- HTTP Server
-- 状态
-- 画面
-- 命令
-- App 设置页
-
-### M3：手表正式版
-
-- 2 秒/帧
-- 视频预览/操作模式
-- IP 配置
-- 圆形表盘美化
-- 重连
-
-### M4：完整汉化
-
-- Android UI
-- OpenCine 共享 UI
-- Watch UI
-- 教程
-
-### M5：Actions 和发布
-
-- Android Debug workflow
-- Watch RPK workflow
-- Release Pre-release
-- 中文安装文档
-- SHA256
+| 风险 | 影响 | 当前处理 |
+|---|---|---|
+| Vela 无视频组件 | 不能 30fps | 固定 2 秒 JPEG |
+| `SurfaceView` 抓取黑帧 | 偶发无画面 | 只选最大可见 Surface；后续可改为 decoder readback |
+| 手机 IP 变化 | 手表连不上 | 手机面板显示 IP，手表手动修改 |
+| 手表与手机不在同一网络 | HTTP 不通 | 文档要求同网，先浏览器自测 |
+| 相机固件差异 | 模式 raw 值或命令无效 | 以 `/status` 为准，固件变化时重新验证 |
+| App 进后台 | HTTP 停止 | 保持前台，后续可做前台通知服务 |
+| OpenCine 共享 UI 字符串分散 | 全量汉化成本高 | 先完成手表链路和本 App 资源，再单独汉化 OpenCine |
+| 没有正式签名 | 系统提示风险 | 个人侧载可接受 |
 
 ---
 
-## 13. 验收标准
+## 12. 全量汉化边界
 
-满足以下条件才算完成：
+本仓库可以完成：
 
-- GitHub 仓库可访问
-- Actions 可手动触发
-- Android debug APK 可安装
-- Watch debug RPK 可安装
-- 不依赖正式签名
-- 手机 App 内含 Watch Relay，不需要独立 Bridge
-- 不需要 MediaProjection
-- 不需要 AccessibilityService
-- 手表 2 秒/帧稳定显示
-- 拍照、录制、模式切换可用
-- 中文界面覆盖主要用户流程
-- 小白教程可从零完成安装
-- 30 分钟连续测试不重启
+- Android App 名称；
+- 手表端全部主要文案；
+- 中文安装和排错文档；
+- 本 App 新增的手表遥控面板。
 
----
+共享 OpenCine Android UI 的大量文案位于固定的 `OpenCine` 兄弟仓库，直接在本仓库改会破坏 pin 和构建可复现性。正确做法是：
 
-## 14. 需要确认的默认项
+1. 新建或 fork `OpenCine-CN`；
+2. 将用户可见高频字符串提取为资源；
+3. 更新 `opencine-pins.txt`；
+4. 通过 Actions 重新构建 APK；
+5. 保留英文资源作为 fallback。
 
-如果用户没有额外指定，按以下默认执行：
-
-- 仓库名：`OpenPocketCine-CN`
-- 可见性：Public
-- 来源：fork 上游 `erik-sutton95/OpenPocketCine`
-- 英文保留，增加简体中文
-- 默认 2 秒/帧
-- 不做 30fps
-- 不配置正式签名
-- Android 使用 debug APK
-- Watch 使用 debug RPK
-- 服务器地址 v1 手动配置
-- GitHub Actions 使用 `workflow_dispatch` 和测试 tag
+在完成上述步骤前，不能把“共享 UI 已全量汉化”标记为完成。
 
 ---
 
-## 15. 备注
+## 13. 实施里程碑
 
-- 本项目不是 DJI 官方项目。
-- OpenPocketCine-CN 不是 OpenPocketCine 官方中文版。
-- 相机控制基于逆向协议，固件更新可能导致失效。
-- 所有安装包仅供个人测试，不建议用于商业拍摄或关键任务。
+### M0 仓库基线
+
+- [x] 创建 fork；
+- [x] 导入上游；
+- [x] 创建 `cn-integration`；
+- [x] 写进度表。
+
+### M1 Watch 原型
+
+- [x] 页面结构；
+- [x] 服务器地址；
+- [x] 2 秒 1 帧；
+- [x] 模式切换；
+- [x] 拍照/录制按钮；
+- [x] 计时与模式显示；
+- [x] 圆形表盘布局；
+- [x] 设置入口移到模式按钮上方并可点击；
+- [x] 模式卡片整体缩小。
+
+### M2 Android Relay
+
+- [x] HTTP Server；
+- [x] `/ping`；
+- [x] `/status`；
+- [x] `/frame_small.jpg`；
+- [x] `/command`；
+- [x] 主线程命令派发；
+- [x] 设置面板开关；
+- [x] IP 和复制地址；
+- [x] 2 秒抓帧节流。
+
+### M3 构建和 Release
+
+- [x] Watch Actions；
+- [x] Android Actions；
+- [x] Release workflow；
+- [x] 最新代码 Actions 编译通过；
+- [x] Pre-release 产物可下载；
+- [x] APK/RPK 的 GitHub digest 与 `SHA256SUMS.txt` 一致。
+
+### M4 真机验收
+
+- [ ] APK 安装；
+- [ ] RPK 安装；
+- [ ] 2 秒预览稳定；
+- [ ] 拍照；
+- [ ] 录制开始/停止；
+- [ ] 模式切换；
+- [x] 30 分钟稳定（用户真机确认）。
+
+### M5 汉化完善
+
+- [x] Watch 中文；
+- [x] 新增 Android 面板中文；
+- [x] 安装/排错文档中文；
+- [ ] OpenCine 共享界面全量中文；
+- [ ] 中文截图。
+
+---
+
+## 14. 完成定义
+
+只有当以下条件全部满足，才可以对外说“可以安装并稳定使用”：
+
+1. GitHub Pre-release 中存在 APK、RPK、SHA256；
+2. APK 在 Xiaomi 14 上安装并启动；
+3. RPK 在 Watch S3 上安装并启动；
+4. 手表能看到 2 秒刷新的画面；
+5. 拍照、录制、模式切换至少各有一次真机成功记录；
+6. 连续运行 30 分钟没有重启；
+7. 文档与实际端口、IP、按钮行为一致；
+8. 明确标注不支持 30fps；
+9. 明确标注这是个人测试版 debug 包；
+10. `PROGRESS.md` 对应项全部勾选。
+
+---
+
+## 15. 下一步
+
+1. 提交本轮 Watch 2 秒修复和 Android Relay 设置面板；
+2. 触发 Watch/Android Actions；
+3. 修正编译或运行问题；
+4. 生成 `test-v0.1.0` Pre-release；
+5. 下载两个产物到手机；
+6. 按第 10 节逐项打勾；
+7. 若相机命令失败，优先检查 `/status`、相机是否 LIVE、固件模式 raw 值；
+8. 若画面黑屏，优先检查浏览器 `/frame_small.jpg`，再检查手机 Endpoint 和网络；
+9. 若手表闪烁，保持 2 秒，不要提高帧率，先检查图片尺寸和网络超时；
+10. 真机全部通过后，再进入 OpenCine 共享 UI 汉化工作包。

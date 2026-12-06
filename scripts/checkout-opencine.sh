@@ -15,7 +15,7 @@ if [ -f "$canon" ]; then
     exit 1
   fi
 fi
-base=${1:-https://github.com/erik-sutton95}
+base=${1:-https://github.com/m0ba}
 grep -v '^#' "$root/opencine-pins.txt" | while read -r name sha; do
   [ -n "$name" ] || continue
   dest="$root/../$name"

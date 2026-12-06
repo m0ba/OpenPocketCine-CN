@@ -1,6 +1,7 @@
 package com.opencapture.openpocketcine
 
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,10 +21,11 @@ import com.opencapture.openpocketcine.diagnostics.DiagnosticCenter
 import com.opencapture.opencine.runtime.MonitorGlesUpscaler
 import com.opencapture.openpocketcine.lut.LUTPicker
 import com.opencapture.openpocketcine.settings.PanelCloseButton
+import com.opencapture.openpocketcine.watch.WatchRelaySettingsContent
 
 object SettingsHelpCopy : OperatorHelpCopy("OpenPocketCine") {
     const val PROTOCOL =
-        "Camera control speaks DUML over Bluetooth and the camera's Wi-Fi. No DJI SDK is bundled or required."
+        "相机控制通过蓝牙和相机 Wi-Fi 使用 DUML 协议。本应用不包含也不依赖 DJI SDK。"
 }
 
 object OpenPocketCineLinks {
@@ -53,7 +55,11 @@ internal fun AppModel.operatorSetupState(): OperatorSetupState {
 }
 
 /** Pocket's copy, links, stores and pages, as on main. */
-internal fun operatorSetupApp(model: AppModel) = OperatorSetupApp(
+internal fun operatorSetupApp(model: AppModel): OperatorSetupApp {
+    val watchTab: (@Composable ColumnScope.() -> Unit)? = model.watchRelay?.let { relay ->
+        { WatchRelaySettingsContent(relay) }
+    }
+    return OperatorSetupApp(
     wordmark = "OPENPOCKETCINE",
     help = SettingsHelpCopy,
     prefs = OperatorPrefs,
@@ -67,10 +73,10 @@ internal fun operatorSetupApp(model: AppModel) = OperatorSetupApp(
             session.videoPackets, session.hasVideoFormat)
     },
     information = OperatorAppInformation(
-        theme = "DJI Black", themeHelp = SettingsHelpCopy.THEME,
+        theme = "DJI 黑色", themeHelp = SettingsHelpCopy.THEME,
         protocol = "DUML / BLE + Wi-Fi", protocolHelp = SettingsHelpCopy.PROTOCOL,
         version = formatAppVersion(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong()),
-        versionHelp = SettingsHelpCopy.APP_VERSION, termsHelp = "How you can use OpenPocketCine.",
+        versionHelp = SettingsHelpCopy.APP_VERSION, termsHelp = "了解 OpenPocketCine 的使用条款。",
     ),
     sourceUrl = OpenPocketCineLinks.SOURCE,
     diagnostics = OperatorDiagnostics(
@@ -88,7 +94,9 @@ internal fun operatorSetupApp(model: AppModel) = OperatorSetupApp(
     },
     cameraPresets = model.cameraPresets,
     liveStream = { com.opencapture.opencine.appkitnative.liveStreamSettingsSource(model.liveStream?.coordinator) },
+    watch = watchTab,
 )
+}
 
 @Composable
 fun OperatorSetupScreen(model: AppModel, onClose: () -> Unit) {
