@@ -2,7 +2,7 @@
 > **非官方中文测试版：OpenPocketCine-CN**
 >
 > 本项目增加了 Xiaomi Watch S3 手表遥控、2 秒 1 帧预览和 GitHub Actions 测试包构建。
-> 中文说明见 [README.zh-CN.md](README.zh-CN.md)，实施进度见 [PROGRESS.md](PROGRESS.md)。
+> 中文说明见 [README.zh-CN.md](README.zh-CN.md)，全套安装教程见 [INSTALL-FULL.md](docs/zh-CN/INSTALL-FULL.md)，实施进度见 [PROGRESS.md](PROGRESS.md)。
 > 本项目不是 OpenPocketCine 官方项目。
 
 <div align="center">

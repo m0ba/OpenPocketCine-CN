@@ -77,8 +77,9 @@ cn-integration
 - [x] Android debug APK GitHub Actions；
 - [x] 手动 Release workflow；
 - [x] 中文安装、排错和方案文档初稿；
-- [ ] Android 最新代码 Actions 编译确认；
-- [ ] Pre-release 中 APK/RPK/SHA256 可下载确认；
+- [x] Android 最新代码 Actions 编译确认；
+- [x] Pre-release 中 APK/RPK/SHA256 可下载确认；
+- [x] 测试包 `cn-v0.1.1` 已生成；
 - [ ] Xiaomi 14 真机安装确认；
 - [ ] Watch S3 真机安装确认；
 - [ ] 拍照、录制、模式切换真机确认；
@@ -263,6 +264,8 @@ Pocket 4 / 4 Pro 的模式 raw 值：
 - Photo：`0x17`；
 - Video：`0x01`。
 
+Pocket 3 / Nano 的 Photo raw 值不同（Pocket 3 / Nano 为 `0x05`）。本版手表遥控优先适配 Xiaomi 14 + Pocket 4 Pro，Pocket 3/Nano 的模式切换需要另做机型分支验证。
+
 保护规则：
 
 - 相机不是 `LIVE`：拒绝；
@@ -442,17 +445,15 @@ Actions → Build Android Debug APK → Run workflow → cn-integration
 
 ### 7.3 Pre-release
 
-触发方式：
+触发方式：在 Actions 页面手动运行 `Build Test Release`，填写测试 tag，例如：
 
-- 手动 dispatch `Build Test Release`，或
-- 推送 `test-v*` tag。
-
-推荐正式测试：
-
-```bash
-git tag test-v0.1.0
-git push origin test-v0.1.0
+```text
+cn-v0.1.1
 ```
+
+Release workflow 只使用手动 dispatch，避免 Action 自己创建 tag 后再次触发同一 workflow。
+
+也可以在确认 workflow 不会递归触发的前提下，用 GitHub Release 页面手动创建 tag。
 
 Release 必须包含：
 
@@ -629,8 +630,9 @@ sha256sum -c SHA256SUMS.txt
 - [x] Watch Actions；
 - [x] Android Actions；
 - [x] Release workflow；
-- [ ] 最新代码 Actions 编译通过；
-- [ ] Pre-release 产物可下载。
+- [x] 最新代码 Actions 编译通过；
+- [x] Pre-release 产物可下载；
+- [x] APK/RPK 的 GitHub digest 与 `SHA256SUMS.txt` 一致。
 
 ### M4 真机验收
 

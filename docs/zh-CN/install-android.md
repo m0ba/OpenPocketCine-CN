@@ -3,12 +3,12 @@
 ## 适用范围
 
 - Xiaomi 14 / Android 手机
-- DJI Osmo Pocket 4 Pro / 4 / 3
+- DJI Osmo Pocket 4 Pro / Pocket 4（Pocket 3/Nano 需另行验证）
 - 个人测试版 debug APK
 
 ## 安装
 
-1. 从 GitHub Releases 下载 `OpenPocketCine-CN-*.apk`
+1. 从 GitHub Releases 下载 `app-debug.apk`（或 `OpenPocketCine-CN-*.apk`）
 2. 在手机上允许“安装未知应用”
 3. 点击 APK 安装
 4. 如果提示与旧版签名冲突，先卸载旧的 debug 包再安装（卸载会清除该 App 的本地设置）

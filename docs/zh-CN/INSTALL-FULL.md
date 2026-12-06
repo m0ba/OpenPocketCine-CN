@@ -1,6 +1,6 @@
 # OpenPocketCine-CN 小白全套安装教程
 
-> 适用设备：Xiaomi 14 + Xiaomi Watch S3 + DJI Osmo Pocket 4 Pro。
+> 适用设备：Xiaomi 14 + Xiaomi Watch S3 + DJI Osmo Pocket 4 Pro / Pocket 4。
 >
 > 这是个人测试版，Android 使用 debug APK，手表使用 debug RPK，不需要正式签名，也不会上架应用商店。
 

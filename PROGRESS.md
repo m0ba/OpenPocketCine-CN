@@ -70,8 +70,10 @@
 - [x] Android Debug APK 历史构建成功（run `47623550300`）
 - [x] Watch RPK 0.4.6 构建通过（run `47625757258`，artifact 已验证）
 - [x] 历史 Pre-release 的 APK/RPK/SHA256 结构可下载验证（`test-1`）
-- [ ] 最终版 Android APK 构建通过
-- [ ] 最终版 Pre-release 的 APK/RPK/SHA256 可下载验证
+- [x] 最终版 Android APK 构建通过（run `47626996123`）
+- [x] Release workflow 构建通过（run `47627081592`）
+- [x] 最终版 Pre-release `cn-v0.1.1` 的 APK/RPK/SHA256 已上传并验证
+- [x] GitHub asset digest 与 `SHA256SUMS.txt` 一致
 
 ## M5 真机验收
 

@@ -2,6 +2,8 @@
 
 OpenPocketCine 的非官方中文测试版，面向 Xiaomi 14 + Xiaomi Watch S3 + DJI Osmo Pocket 4 Pro。
 
+Pocket 4 / 4 Pro 是本版重点验证机型；Pocket 3/Nano 的 Photo 模式 raw 值不同，手表模式切换尚未纳入本版验收。
+
 ## 特点
 
 - OpenPocketCine Android App 内置手表中继
@@ -17,8 +19,8 @@ OpenPocketCine 的非官方中文测试版，面向 Xiaomi 14 + Xiaomi Watch S3 
 
 ## 下载和安装
 
-1. 打开 [GitHub Actions](https://github.com/m0ba/OpenPocketCine-CN/actions) 或 Releases；
-2. 下载 Android debug APK 和 Watch debug RPK；
+1. 打开 [cn-v0.1.1 测试版 Release](https://github.com/m0ba/OpenPocketCine-CN/releases/tag/cn-v0.1.1)；
+2. 下载 `app-debug.apk` 和 Watch debug RPK；
 3. Android：允许未知来源后直接安装 APK；
 4. Watch：使用手机上的 Third App Support / 调试页侧载 RPK；
 5. 在 Android App 中连接 Pocket 4 Pro；
@@ -42,7 +44,7 @@ Watch S3 的 Vela Quick App 没有视频组件和开放视频解码接口，因�
 
 ## 当前状态
 
-开发中，详见 [PROGRESS.md](PROGRESS.md) 和 [完整实施方案](docs/zh-CN/IMPLEMENTATION_PLAN.md)。
+测试包已生成，Actions 构建和 Release 产物已验证。真机安装、拍照/录制和 30 分钟稳定性仍待验收，详见 [PROGRESS.md](PROGRESS.md) 和 [完整实施方案](docs/zh-CN/IMPLEMENTATION_PLAN.md)。
 
 ## 许可
 

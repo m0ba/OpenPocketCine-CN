@@ -4,12 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Optional test tag, for example test-v0.1.0"
+        description: "Test release tag, for example cn-v0.1.1"
         required: false
         type: string
-  push:
-    tags:
-      - "test-v*"
 
 permissions:
   contents: write
