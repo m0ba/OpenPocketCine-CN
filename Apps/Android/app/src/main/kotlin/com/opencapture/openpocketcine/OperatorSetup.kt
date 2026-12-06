@@ -1,7 +1,6 @@
 package com.opencapture.openpocketcine
 
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -56,7 +55,7 @@ internal fun AppModel.operatorSetupState(): OperatorSetupState {
 
 /** Pocket's copy, links, stores and pages, as on main. */
 internal fun operatorSetupApp(model: AppModel): OperatorSetupApp {
-    val watchTab: (@Composable ColumnScope.() -> Unit)? = model.watchRelay?.let { relay ->
+    val watchTab: (@Composable () -> Unit)? = model.watchRelay?.let { relay ->
         { WatchRelaySettingsContent(relay) }
     }
     return OperatorSetupApp(
