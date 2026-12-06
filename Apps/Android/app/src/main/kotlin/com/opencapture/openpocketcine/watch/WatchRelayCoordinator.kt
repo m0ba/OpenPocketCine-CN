@@ -41,8 +41,9 @@ class WatchRelayCoordinator(
         private const val PREFS = "openpocketcine.watch_relay"
         private const val PREF_ENABLED = "enabled"
         const val FRAME_INTERVAL_MS = 2_000L
-        private const val MODE_PHOTO = 0x01
-        private const val MODE_VIDEO = 0x17
+        // OpenCine's raw values: Pocket 4 photo is 0x17, video is 0x01.
+        private const val MODE_PHOTO = 0x17
+        private const val MODE_VIDEO = 0x01
     }
 
     private val preferences = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

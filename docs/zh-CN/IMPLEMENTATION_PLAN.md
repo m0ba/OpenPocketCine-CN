@@ -258,6 +258,11 @@ HTTP thread
       → 或 AppModel.setShootingMode(raw)
 ```
 
+Pocket 4 / 4 Pro 的模式 raw 值：
+
+- Photo：`0x17`；
+- Video：`0x01`。
+
 保护规则：
 
 - 相机不是 `LIVE`：拒绝；

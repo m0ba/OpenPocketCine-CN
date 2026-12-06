@@ -32,6 +32,7 @@
 - [x] `/frame_small.jpg` 接入 2 秒节流抓帧
 - [x] `/command` 接入 `pressShutter()`
 - [x] `/command` 接入 Photo/Video 模式切换
+- [x] 核对 Pocket 4 Photo/Video raw 值（Photo `0x17`、Video `0x01`）
 - [x] 命令切换到主线程执行
 - [x] 录制时间加 2 秒显示补偿
 - [x] App 内“手表遥控”设置面板
@@ -50,6 +51,8 @@
 - [x] 中文安装教程
 - [x] 中文常见问题
 - [x] 中文实施方案
+- [x] 小白全套安装教程
+- [x] Watch 端 `npm test` 源码协议检查通过
 - [ ] OpenPocketCine 主界面全量汉化
 - [ ] OpenCine 共享 UI 全量汉化
 - [ ] 错误、权限、录制确认全量汉化

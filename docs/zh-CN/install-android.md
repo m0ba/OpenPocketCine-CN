@@ -11,10 +11,11 @@
 1. 从 GitHub Releases 下载 `OpenPocketCine-CN-*.apk`
 2. 在手机上允许“安装未知应用”
 3. 点击 APK 安装
-4. 首次打开时授予蓝牙、附近设备、Wi-Fi 权限
-5. 打开 Pocket 4P 的 Wi-Fi 和蓝牙
-6. 在 OpenPocketCine 中连接相机
-7. 连接成功后保持 App 在前台
+4. 如果提示与旧版签名冲突，先卸载旧的 debug 包再安装（卸载会清除该 App 的本地设置）
+5. 首次打开时授予蓝牙、附近设备、Wi-Fi 权限
+6. 打开 Pocket 4P 的 Wi-Fi 和蓝牙
+7. 在 OpenPocketCine 中连接相机
+8. 连接成功后保持 App 在前台
 
 ## 手表遥控
 

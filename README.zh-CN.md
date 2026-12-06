@@ -29,6 +29,7 @@ OpenPocketCine 的非官方中文测试版，面向 Xiaomi 14 + Xiaomi Watch S3 
 
 - [Android 安装](docs/zh-CN/install-android.md)
 - [Watch S3 安装](docs/zh-CN/install-watch.md)
+- [小白全套安装教程](docs/zh-CN/INSTALL-FULL.md)
 - [排错](docs/zh-CN/troubleshooting.md)
 - [完整实施方案](docs/zh-CN/IMPLEMENTATION_PLAN.md)
 - [实施进度](PROGRESS.md)
