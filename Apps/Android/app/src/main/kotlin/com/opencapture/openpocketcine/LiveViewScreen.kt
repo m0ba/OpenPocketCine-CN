@@ -24,10 +24,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import com.opencapture.opencine.vocabulary.CameraCommands
 import com.opencapture.openpocketcine.feed.rememberLiveFeedEffectsPlan
 import com.opencapture.openpocketcine.session.LiveFaceDetector
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 
 /** The actual live adapter; native fixtures exercise its frame factories and discard owner. */
@@ -55,7 +60,7 @@ internal fun monitorLiveFeedSource(
         override val recoveryState get() = session.recoveryState
         override val isFeedRecovering get() = session.isFeedRecovering
         override val isFocusResetAvailable get() = session.isFocusResetAvailable
-        override val wantsFaceDetect get() = session.wantsFaceDetect || watchWantsFrame()
+        override val wantsFaceDetect get() = faceDetectWanted
         override fun attachSurface(surface: Surface?) = session.attachSurface(surface)
         override fun noteLiveFrame() = session.noteLiveFrame()
         override fun retrySessionRecovery() = session.retrySessionRecovery()
@@ -98,13 +103,23 @@ fun LiveViewScreen(model: AppModel) {
         model.gimbalGamepad.pulseLimit(model, operatorHaptics)
     }
     val session = model.session
-    val source = remember(session) {
+    val detectionScope = rememberCoroutineScope()
+    val wantsFaceDetect = remember(session, model) {
+        combine(session.wantsFaceDetect, model.watchRelayActiveState) { detect, watch -> detect || watch }
+            .stateIn(
+                detectionScope,
+                SharingStarted.Eagerly,
+                session.wantsFaceDetect.value || model.watchRelayActiveState.value,
+            )
+    }
+    val source = remember(session, wantsFaceDetect) {
         monitorLiveFeedSource(
             { session },
             watchWantsFrame = model::watchRelayWantsFrame,
             watchFrameDue = model::watchRelayFrameDue,
             onWatchNv21 = model::deliverWatchRelayNv21Frame,
             onWatchBitmap = model::deliverWatchRelayBitmapFrame,
+            faceDetectWanted = wantsFaceDetect,
         )
     }
     val plan = rememberLiveFeedEffectsPlan(assist = assist, lutSelection = model.lutSelection, status = status,

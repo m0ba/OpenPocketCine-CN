@@ -68,6 +68,9 @@ import com.opencapture.opencine.dji.DjiCameraSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import com.opencapture.opencine.cameracontrols.PortraitFeedAspect
@@ -139,6 +142,8 @@ class AppModel(
     @Volatile private var watchRelayBitmapSink: ((Bitmap) -> Unit)? = null
     @Volatile private var watchRelayDue: (() -> Boolean)? = null
     private val watchRelayActive = mutableStateOf(false)
+    private val watchRelayActiveFlow = MutableStateFlow(false)
+    internal val watchRelayActiveState: StateFlow<Boolean> = watchRelayActiveFlow.asStateFlow()
 
     /** Installed by [com.opencapture.openpocketcine.watch.WatchRelayCoordinator]. */
     internal fun installWatchRelayFrameSink(
@@ -150,6 +155,7 @@ class AppModel(
         watchRelayNv21Sink = nv21
         watchRelayBitmapSink = bitmap
         watchRelayActive.value = true
+        watchRelayActiveFlow.value = true
     }
 
     internal fun clearWatchRelayFrameSink() {
@@ -157,6 +163,7 @@ class AppModel(
         watchRelayNv21Sink = null
         watchRelayBitmapSink = null
         watchRelayActive.value = false
+        watchRelayActiveFlow.value = false
     }
 
     internal fun watchRelayWantsFrame(): Boolean = watchRelayActive.value
