@@ -41,7 +41,7 @@
 - [x] 复制服务器地址
 - [x] 移除对独立 Bridge App、MediaProjection、AccessibilityService 的运行时依赖
 - [x] 修正 HTTP 请求头 CRLF 解析
-- [ ] 最新 Android 代码 Actions 编译确认
+- [x] 最新 Android 代码 Actions 编译确认
 
 ## M3 汉化
 
@@ -69,6 +69,7 @@
 - [x] Watch RPK 历史构建成功（run `47623383147`）
 - [x] Android Debug APK 历史构建成功（run `47623550300`）
 - [x] Watch RPK 0.4.6 构建通过（run `47625757258`，artifact 已验证）
+- [x] Watch 0.4.8 本地构建通过，并已通过 Mi Fitness 发送到手表
 - [x] 历史 Pre-release 的 APK/RPK/SHA256 结构可下载验证（`test-1`）
 - [x] 最终版 Android APK 构建通过（run `47626996123`）
 - [x] Release workflow 构建通过（run `47627081592`）
@@ -77,8 +78,12 @@
 
 ## M5 真机验收
 
-- [ ] APK 可安装
-- [ ] RPK 可安装
+- [x] APK 可安装（Xiaomi 14，debug 包 `com.opencapture.openpocketcine.debug`）
+- [x] RPK 可安装（Mi Fitness Third App Support 显示安装成功）
+- [x] Android App 已连接 HaoPocket4pro 并显示实时画面
+- [x] `/ping`、`/status`、`/frame_small.jpg` 已通过 ADB 端口转发验证
+- [x] `/frame_small.jpg` 返回 320×180 JPEG 且内容为相机画面
+- [x] 旧 `com.haocode.pocketwrist` 已从手表卸载
 - [ ] 手表 2 秒/帧稳定
 - [ ] 拍照可用
 - [ ] 录制开始/停止可用

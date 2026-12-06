@@ -80,8 +80,10 @@ cn-integration
 - [x] Android 最新代码 Actions 编译确认；
 - [x] Pre-release 中 APK/RPK/SHA256 可下载确认；
 - [x] 测试包 `cn-v0.1.1` 已生成；
-- [ ] Xiaomi 14 真机安装确认；
-- [ ] Watch S3 真机安装确认；
+- [x] Xiaomi 14 真机安装确认；
+- [x] Watch S3 真机安装确认；
+- [x] Android 已连接 HaoPocket4pro 并返回真实相机画面；
+- [x] `/ping`、`/status`、`/frame_small.jpg` 真机验证通过。
 - [ ] 拍照、录制、模式切换真机确认；
 - [ ] 连续运行 30 分钟确认；
 - [ ] OpenCine 共享 UI 全量汉化确认（独立工作包）。
@@ -368,7 +370,7 @@ npm run build
 产物：
 
 ```text
-watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.6.rpk
+watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.8.rpk
 ```
 
 本机验证：
@@ -522,11 +524,11 @@ sha256sum -c SHA256SUMS.txt
 
 ### Android
 
-- [ ] debug APK 可安装；
-- [ ] App 启动不崩溃；
-- [ ] `/ping` 返回 `PONG`；
-- [ ] `/status` 返回真实相机状态；
-- [ ] `/frame_small.jpg` 返回 JPEG；
+- [x] debug APK 可安装；
+- [x] App 启动不崩溃；
+- [x] `/ping` 返回 `PONG`；
+- [x] `/status` 返回真实相机状态；
+- [x] `/frame_small.jpg` 返回 JPEG；
 - [ ] 拍照命令成功；
 - [ ] 录制开始命令成功；
 - [ ] 录制停止命令成功；
@@ -535,8 +537,8 @@ sha256sum -c SHA256SUMS.txt
 
 ### Watch
 
-- [ ] RPK 可安装；
-- [ ] 桌面图标/名称正常；
+- [x] RPK 可安装；
+- [x] 桌面图标/名称正常；
 - [ ] 服务器地址保存成功；
 - [ ] 预览画面固定大小；
 - [ ] 画面每 2 秒刷新；

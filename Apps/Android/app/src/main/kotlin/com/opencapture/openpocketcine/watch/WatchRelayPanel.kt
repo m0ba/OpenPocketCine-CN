@@ -8,13 +8,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -30,8 +37,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.opencapture.openpocketcine.AppModel
+import com.opencapture.openpocketcine.LiveDesign
 
 /**
  * Small phone-side control surface for the integrated watch relay.
@@ -57,15 +66,36 @@ fun WatchRelayPanel(model: AppModel, relay: WatchRelayCoordinator) {
         modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp),
         contentAlignment = Alignment.TopEnd,
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .background(Color(0xE61A1B20), RoundedCornerShape(18.dp))
                 .clickable(role = Role.Button) { open = true }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = if (enabled) "⌚ 手表遥控 · ${if (running) "运行中" else "已暂停"}" else "⌚ 手表遥控 · 关闭",
-                color = Color.White,
+            Box(
+                modifier = Modifier.size(24.dp).background(Color(0xFF24262D), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Watch,
+                    contentDescription = null,
+                    tint = LiveDesign.accent,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+            Spacer(Modifier.width(7.dp))
+            Text("手表遥控", color = Color.White, fontSize = 12.sp)
+            Spacer(Modifier.width(7.dp))
+            Box(
+                modifier = Modifier.size(6.dp).background(
+                    when {
+                        running -> Color(0xFF34D399)
+                        enabled -> Color(0xFFFFB020)
+                        else -> Color(0xFF6B6E78)
+                    },
+                    CircleShape,
+                ),
             )
         }
     }

@@ -1,11 +1,14 @@
 <template>
   <div class="page">
     <div if="{{screen == 'menu'}}" class="menu-screen">
-      <text class="settings-button" onclick="goSettings">⚙</text>
       <text class="brand">POCKET WRIST</text>
       <div class="brand-line"></div>
 
       <div class="menu-cards">
+      <div class="settings-button" onclick="goSettings">
+        <text class="settings-dots">•••</text>
+        <text class="settings-text">设置</text>
+      </div>
       <div class="mode-card preview-card" onclick="goPreview">
         <div class="card-icon-wrap">
           <text class="card-icon preview-icon">▣</text>
@@ -38,7 +41,7 @@
       </div>
       <text class="settings-title">服务器地址</text>
       <input class="server-input" value="{{serverUrl}}" onchange="onServerChanged" />
-      <text class="settings-hint">例如 http://192.168.1.100:8765</text>
+      <text class="settings-hint">例如 http://192.168.2.154:8765</text>
       <div class="settings-save" onclick="saveServer">
         <text class="settings-save-text">保存</text>
       </div>
@@ -104,7 +107,7 @@
 import fetch from "@system.fetch"
 import storage from "@system.storage"
 
-const DEFAULT_SERVER = "http://192.168.1.100:8765"
+const DEFAULT_SERVER = "http://192.168.2.154:8765"
 const FRAME_INTERVAL_MS = 2000
 
 export default {
@@ -322,27 +325,37 @@ export default {
   align-items: center;
 }
 .settings-button {
-  position: absolute;
-  right: 20px;
-  top: 20px;
-  width: 28px;
-  height: 28px;
-  border-radius: 14px;
-  font-size: 16px;
-  color: #c8c8d0;
-  background-color: #15151a;
-  text-align: center;
+  width: 58px;
+  height: 22px;
+  margin-bottom: 6px;
+  border-radius: 11px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  background-color: #17171c;
+  border: 1px solid #303038;
+}
+.settings-dots {
+  margin-right: 4px;
+  font-size: 8px;
+  color: #ffcc00;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+.settings-text {
+  font-size: 8px;
+  color: #b8b8c2;
 }
 .brand {
-  margin-top: 18px;
-  font-size: 17px;
+  margin-top: 10px;
+  font-size: 16px;
   color: #ffcc00;
   font-weight: bold;
 }
 .brand-line {
-  width: 26px;
+  width: 24px;
   height: 2px;
-  margin-top: 6px;
+  margin-top: 5px;
   border-radius: 1px;
   background-color: #ffcc00;
 }
@@ -352,15 +365,15 @@ export default {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-bottom: 30px;
+  padding-bottom: 26px;
 }
 .mode-card {
-  width: 198px;
-  height: 54px;
-  margin-top: 8px;
-  padding-left: 10px;
-  padding-right: 10px;
-  border-radius: 13px;
+  width: 178px;
+  height: 46px;
+  margin-top: 6px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 12px;
   flex-direction: row;
   align-items: center;
   background-color: #15151a;
@@ -372,35 +385,35 @@ export default {
   border-left: 3px solid #ff5a4e;
 }
 .card-icon-wrap {
-  width: 30px;
-  height: 30px;
-  border-radius: 15px;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
   align-items: center;
   justify-content: center;
   background-color: #0e0e12;
 }
 .card-icon {
-  font-size: 17px;
+  font-size: 14px;
 }
 .preview-icon { color: #ffcc00; }
 .control-icon { color: #ff5a4e; }
 .card-copy {
   flex: 1;
-  margin-left: 8px;
+  margin-left: 6px;
   flex-direction: column;
 }
 .card-title {
-  font-size: 11px;
+  font-size: 10px;
   color: #ffffff;
   font-weight: bold;
 }
 .card-desc {
-  margin-top: 2px;
-  font-size: 7px;
+  margin-top: 1px;
+  font-size: 6px;
   color: #8e8e98;
 }
 .card-arrow {
-  font-size: 17px;
+  font-size: 15px;
   color: #6c6c76;
 }
 /* shared */
