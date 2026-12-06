@@ -27,9 +27,14 @@ http://手机IP:8765/status
 
 应返回 JSON。
 
-## 画面闪烁
+## 画面闪烁或大小跳动
 
-这是 JPEG 预览刷新造成的。当前固定 2 秒 1 帧，优先保证稳定。
+新版已经固定画面尺寸并改为手机端 NV21 取帧。若仍出现：
+
+1. 确认安装的是最新版 APK/RPK；
+2. 删除旧 `PocketWrist`；
+3. 重新侧载最新 RPK；
+4. 不要使用 MediaProjection 屏幕共享方案。
 
 ## 拍照/录制没有反应
 
@@ -46,4 +51,4 @@ http://手机IP:8765/status
 
 ## 相机连接断开
 
-重新唤醒 Pocket 4P，必要时在 OpenPocketCine 中点击 Retry connection。
+重新唤醒 Pocket 4P，退出 DJI Mimo/Frame Tap，然后在 OpenPocketCine 中点击“重新连接”。

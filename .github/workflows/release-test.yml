@@ -1,10 +1,10 @@
-name: Build Test Release
+name: 构建测试版 APK + RPK
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Test release tag, for example cn-v0.1.1"
+        description: "测试版标签，例如 cn-v0.1.14"
         required: false
         type: string
 

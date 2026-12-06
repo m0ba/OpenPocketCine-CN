@@ -6,11 +6,16 @@
 - 小米 14
 - Mi Fitness
 - USB 数据线
-- Node.js 20+
-- Android SDK / ADB
-- `xiaomi-band-development` 部署工具
+- 最新 Release 中预构建的 `.rpk`
+- Mi Fitness 的 Third App Support / 调试页
 
-## 构建 RPK
+> 只有从源码自行构建时才需要 Node.js、Android SDK/ADB 和 `xiaomi-band-development`。普通安装不需要 Android Studio。
+
+## 安装预构建 RPK
+
+从 [最新 Release](https://github.com/m0ba/OpenPocketCine-CN/releases/latest) 下载 `.rpk`，不需要自行构建。
+
+## 从源码构建 RPK（可选）
 
 ```bash
 cd watch
@@ -31,8 +36,8 @@ watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.9.rpk
 3. 打开“USB 调试（安全设置）”
 4. 打开“USB 安装”
 5. 手机连接 Mac
-6. 使用 `xiaomi-band-development` 的隐藏调试页安装 RPK
-7. 在手机上选择 RPK 文件
+6. 打开 Mi Fitness 的 Third App Support / Quick App 调试页
+7. 在手机上选择下载好的 RPK 文件
 8. 等手表显示安装成功
 9. 手表应用列表中出现“OpenPocketCine 手表遥控”
 

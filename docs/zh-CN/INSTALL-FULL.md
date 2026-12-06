@@ -2,6 +2,8 @@
 
 > 适用设备：Xiaomi 14 + Xiaomi Watch S3 + DJI Osmo Pocket 4 Pro / Pocket 4。
 >
+> 当前已验证版本：`cn-v0.1.14`，手表端 `0.4.9`。
+>
 > 这是个人测试版，Android 使用 debug APK，手表使用 debug RPK，不需要正式签名，也不会上架应用商店。
 
 ---
@@ -27,13 +29,13 @@
 打开：
 
 ```text
-https://github.com/m0ba/OpenPocketCine-CN/releases
+https://github.com/m0ba/OpenPocketCine-CN/releases/latest
 ```
 
 需要下载：
 
-- `OpenPocketCine-CN-*.apk` 或 `app-debug.apk`；
-- `*.rpk`（文件名类似 `com.opencapture.openpocketcine.watch.debug.0.4.9.rpk`）；
+- `app-debug.apk`；
+- `com.opencapture.openpocketcine.watch.debug.0.4.9.rpk` 或最新版 `.rpk`；
 - `SHA256SUMS.txt`。
 
 不需要下载源码，不需要 Android Studio，不需要配置签名证书。
@@ -140,7 +142,7 @@ http://手机IP:8765/frame_small.jpg
 ## 五、配置手表
 
 1. 手表打开“OpenPocketCine 手表遥控”；
-2. 点右上角设置；
+2. 点击“视频预览”按钮上方的设置入口；
 3. 进入“服务器地址”；
 4. 输入手机面板复制的地址；
 5. 点“保存”；
