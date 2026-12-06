@@ -33,7 +33,7 @@ https://github.com/m0ba/OpenPocketCine-CN/releases
 需要下载：
 
 - `OpenPocketCine-CN-*.apk` 或 `app-debug.apk`；
-- `*.rpk`（文件名类似 `com.opencapture.openpocketcine.watch.debug.0.4.6.rpk`）；
+- `*.rpk`（文件名类似 `com.opencapture.openpocketcine.watch.debug.0.4.8.rpk`）；
 - `SHA256SUMS.txt`。
 
 不需要下载源码，不需要 Android Studio，不需要配置签名证书。
@@ -226,7 +226,7 @@ http://手机IP:8765/frame_small.jpg
 
 - 停止高帧率测试；
 - 确认当前是 2 秒 1 帧；
-- 重新安装 0.4.6 RPK；
+- 重新安装 0.4.8 RPK；
 - 检查手表存储和电量。
 
 ---

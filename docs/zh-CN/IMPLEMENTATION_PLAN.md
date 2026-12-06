@@ -79,7 +79,7 @@ cn-integration
 - [x] 中文安装、排错和方案文档初稿；
 - [x] Android 最新代码 Actions 编译确认；
 - [x] Pre-release 中 APK/RPK/SHA256 可下载确认；
-- [x] 测试包 `cn-v0.1.1` 已生成；
+- [x] 测试包 `cn-v0.1.2` 已生成；
 - [x] Xiaomi 14 真机安装确认；
 - [x] Watch S3 真机安装确认；
 - [x] Android 已连接 HaoPocket4pro 并返回真实相机画面；
@@ -450,7 +450,7 @@ Actions → Build Android Debug APK → Run workflow → cn-integration
 触发方式：在 Actions 页面手动运行 `Build Test Release`，填写测试 tag，例如：
 
 ```text
-cn-v0.1.1
+cn-v0.1.2
 ```
 
 Release workflow 只使用手动 dispatch，避免 Action 自己创建 tag 后再次触发同一 workflow。
@@ -529,10 +529,10 @@ sha256sum -c SHA256SUMS.txt
 - [x] `/ping` 返回 `PONG`；
 - [x] `/status` 返回真实相机状态；
 - [x] `/frame_small.jpg` 返回 JPEG；
-- [ ] 拍照命令成功；
-- [ ] 录制开始命令成功；
-- [ ] 录制停止命令成功；
-- [ ] Photo/Video 切换成功；
+- [x] 拍照命令成功，相机媒体库出现新 JPEG；
+- [x] 录制开始命令成功（`recording=true`）；
+- [x] 录制停止命令成功（`recording=false`），相机媒体库出现 0:02 MP4；
+- [x] Photo/Video 切换成功（`photo=true/false` 往返）；
 - [ ] 断开相机后返回错误而不是假成功。
 
 ### Watch
@@ -613,7 +613,9 @@ sha256sum -c SHA256SUMS.txt
 - [x] 模式切换；
 - [x] 拍照/录制按钮；
 - [x] 计时与模式显示；
-- [x] 圆形表盘布局。
+- [x] 圆形表盘布局；
+- [x] 设置入口移到模式按钮上方并可点击；
+- [x] 模式卡片整体缩小。
 
 ### M2 Android Relay
 

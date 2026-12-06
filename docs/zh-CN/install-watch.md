@@ -36,6 +36,15 @@ watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.8.rpk
 8. 等手表显示安装成功
 9. 手表应用列表中出现“OpenPocketCine 手表遥控”
 
+### 卸载旧 PocketWrist
+
+如果手表里还保留早期的 `PocketWrist` 测试包，可在同一 Third App Support 页面：
+
+1. 点 `click to input package name`；
+2. 输入旧包名 `com.haocode.pocketwrist`；
+3. 点 `uninstall third app`；
+4. 看到 `uninstallApp success` 即表示旧包已删除。
+
 ## 首次配置
 
 1. 手机打开 OpenPocketCine 并连接相机

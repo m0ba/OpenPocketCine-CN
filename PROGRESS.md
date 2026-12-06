@@ -23,6 +23,8 @@
 - [x] 拍照模式隐藏时间并显示图标
 - [x] 录制本地计时补偿与状态轮询
 - [x] 本地 `npm run build` 成功（2026-12-06）
+- [x] 设置入口从右上角移到模式按钮上方，菜单按钮缩小
+- [x] 旧 `com.haocode.pocketwrist` 已从手表卸载（Mi Fitness 显示 `uninstallApp success`）
 
 ## M2 Android Watch Relay
 
@@ -74,6 +76,8 @@
 - [x] 最终版 Android APK 构建通过（run `47626996123`）
 - [x] Release workflow 构建通过（run `47627081592`）
 - [x] 最终版 Pre-release `cn-v0.1.1` 的 APK/RPK/SHA256 已上传并验证
+- [x] `cn-v0.1.2` Release 构建通过，包含 Android 新图标和 Watch 0.4.8
+- [x] `cn-v0.1.2` APK/RPK/SHA256 已上传并验证
 - [x] GitHub asset digest 与 `SHA256SUMS.txt` 一致
 
 ## M5 真机验收
@@ -83,11 +87,11 @@
 - [x] Android App 已连接 HaoPocket4pro 并显示实时画面
 - [x] `/ping`、`/status`、`/frame_small.jpg` 已通过 ADB 端口转发验证
 - [x] `/frame_small.jpg` 返回 320×180 JPEG 且内容为相机画面
-- [x] 旧 `com.haocode.pocketwrist` 已从手表卸载
-- [ ] 手表 2 秒/帧稳定
-- [ ] 拍照可用
-- [ ] 录制开始/停止可用
-- [ ] Photo/Video 模式切换可用
+- [x] 旧 `com.haocode.pocketwrist` 已从手表卸载（Mi Fitness 显示 `uninstallApp success`）
+- [ ] 手表显示 2 秒/帧且连续稳定
+- [x] 拍照命令可用，相机媒体库出现新 JPEG
+- [x] 录制开始/停止可用，相机媒体库出现 0:02 MP4
+- [x] Photo/Video 模式切换可用（状态 photo=true/false 往返验证）
 - [ ] 手表操作模式布局不超出圆形屏幕
 - [ ] 连续运行 30 分钟不重启
 - [ ] 中文主流程完整
