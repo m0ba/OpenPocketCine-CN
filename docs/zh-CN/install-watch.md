@@ -21,7 +21,7 @@ npm run build
 生成：
 
 ```text
-watch/dist/com.opencapture.openpocketcine.watch.debug.4.4.rpk
+watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.5.rpk
 ```
 
 ## 安装 RPK

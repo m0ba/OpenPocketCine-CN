@@ -1,6 +1,7 @@
 <template>
   <div class="page">
     <div if="{{screen == 'menu'}}" class="menu-screen">
+      <text class="settings-button" onclick="goSettings">⚙</text>
       <text class="brand">POCKET WRIST</text>
       <div class="brand-line"></div>
 
@@ -27,6 +28,19 @@
         <text class="card-arrow">›</text>
       </div>
 
+      </div>
+    </div>
+
+    <div elif="{{screen == 'settings'}}" class="settings-screen">
+      <div class="top-row" onclick="goMenu">
+        <text class="back-inline">‹</text>
+        <text class="back-text">返回</text>
+      </div>
+      <text class="settings-title">服务器地址</text>
+      <input class="server-input" value="{{serverUrl}}" onchange="onServerChanged" />
+      <text class="settings-hint">例如 http://192.168.1.100:8765</text>
+      <div class="settings-save" onclick="saveServer">
+        <text class="settings-save-text">保存</text>
       </div>
     </div>
 
@@ -88,12 +102,14 @@
 
 <script>
 import fetch from "@system.fetch"
+import storage from "@system.storage"
 
-const BASE_URL = "http://192.168.2.154:8765"
+const DEFAULT_SERVER = "http://192.168.2.154:8765"
 
 export default {
   private: {
     screen: "menu",
+    serverUrl: DEFAULT_SERVER,
     connectionLabel: "连接中",
     batteryText: "--",
     modeText: "VIDEO",
@@ -108,6 +124,16 @@ export default {
     relayRunning: false,
     statusTimer: null,
     frameTimer: null
+  },
+
+  onInit() {
+    const self = this
+    storage.get({
+      key: "serverUrl",
+      success: function (data) {
+        if (data) self.serverUrl = data
+      }
+    })
   },
 
   onShow() {
@@ -128,6 +154,35 @@ export default {
 
   onDestroy() {
     this.onHide()
+  },
+
+  goSettings() {
+    this.screen = "settings"
+    this.stopFramePolling()
+  },
+
+  onServerChanged(event) {
+    this.serverUrl = (event && event.value ? event.value : "").trim()
+  },
+
+  saveServer() {
+    const self = this
+    let value = (this.serverUrl || "").trim()
+    if (value && !/^https?:\/\//i.test(value)) value = "http://" + value
+    this.serverUrl = value || DEFAULT_SERVER
+    storage.set({
+      key: "serverUrl",
+      value: this.serverUrl,
+      success: function () {
+        self.toast = "已保存"
+        setTimeout(function () { self.toast = "" }, 1200)
+        self.goMenu()
+      },
+      fail: function () {
+        self.toast = "保存失败"
+        setTimeout(function () { self.toast = "" }, 1200)
+      }
+    })
   },
 
   goPreview() {
@@ -161,7 +216,7 @@ export default {
     if (!this.relayRunning) return
     const self = this
     fetch.fetch({
-      url: BASE_URL + "/status?t=" + Date.now(),
+      url: self.serverUrl.replace(/\/$/, "") + "/status?t=" + Date.now(),
       responseType: "json",
       success: function (res) {
         if (res.code !== 200 || !res.data) return
@@ -192,14 +247,14 @@ export default {
   pollFrame() {
     if (!this.relayRunning || this.screen != "preview") return
     const self = this
-    this.frameSrc = BASE_URL + "/frame_small.jpg?t=" + Date.now()
+    this.frameSrc = this.serverUrl.replace(/\/$/, "") + "/frame_small.jpg?t=" + Date.now()
     this.frameTimer = setTimeout(function () { self.pollFrame() }, 2000)
   },
 
   sendCommand(action) {
     const self = this
     fetch.fetch({
-      url: BASE_URL + "/command",
+      url: self.serverUrl.replace(/\/$/, "") + "/command",
       method: "POST",
       header: { "Content-Type": "application/json" },
       data: JSON.stringify({ action: action }),
@@ -249,6 +304,18 @@ export default {
   height: 100%;
   flex-direction: column;
   align-items: center;
+}
+.settings-button {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  font-size: 16px;
+  color: #c8c8d0;
+  background-color: #15151a;
+  text-align: center;
 }
 .brand {
   margin-top: 18px;
@@ -353,6 +420,53 @@ export default {
   color: #000000;
   background-color: #ffcc00;
   text-align: center;
+}
+
+/* settings mode */
+.settings-screen {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.settings-title {
+  margin-top: 18px;
+  font-size: 16px;
+  color: #ffcc00;
+  font-weight: bold;
+}
+.server-input {
+  width: 190px;
+  height: 36px;
+  margin-top: 18px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: 9px;
+  font-size: 9px;
+  color: #ffffff;
+  background-color: #15151a;
+}
+.settings-hint {
+  width: 190px;
+  margin-top: 7px;
+  font-size: 7px;
+  color: #777780;
+  text-align: center;
+}
+.settings-save {
+  width: 90px;
+  height: 34px;
+  margin-top: 16px;
+  border-radius: 17px;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffcc00;
+}
+.settings-save-text {
+  font-size: 10px;
+  color: #111111;
+  font-weight: bold;
 }
 
 /* preview mode */
