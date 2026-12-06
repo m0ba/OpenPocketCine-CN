@@ -19,7 +19,7 @@
 - 已打开 USB 调试、USB 调试（安全设置）、USB 安装；
 - Mi Fitness 已和 Watch S3 正常连接；
 - `adb devices` 显示手机状态为 `device`；
-- 电脑装有 Python 3。
+- 电脑装有 Python 3.9 或更高版本。
 
 在仓库根目录运行：
 

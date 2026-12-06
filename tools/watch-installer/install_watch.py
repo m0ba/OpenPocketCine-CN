@@ -168,10 +168,19 @@ def http_json(url: str) -> dict:
 def download(url: str, destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_suffix(destination.suffix + ".part")
-    request = urllib.request.Request(url, headers=GITHUB_HEADERS)
-    with urllib.request.urlopen(request, timeout=120) as response, temporary.open("wb") as handle:
-        shutil.copyfileobj(response, handle, length=1024 * 1024)
-    temporary.replace(destination)
+    last_error: Optional[Exception] = None
+    for attempt in range(5):
+        try:
+            request = urllib.request.Request(url, headers=GITHUB_HEADERS)
+            with urllib.request.urlopen(request, timeout=120) as response, temporary.open("wb") as handle:
+                shutil.copyfileobj(response, handle, length=1024 * 1024)
+            temporary.replace(destination)
+            return
+        except Exception as exc:
+            last_error = exc
+            temporary.unlink(missing_ok=True)
+            time.sleep(2 + attempt * 2)
+    raise InstallError(f"下载失败：{url}\n{last_error}")
 
 
 def sha256(path: Path) -> str:
@@ -206,9 +215,19 @@ def local_rpk() -> Optional[Path]:
 
 def latest_release_tag() -> str:
     latest = f"https://github.com/{REPO}/releases/latest"
-    request = urllib.request.Request(latest, headers=GITHUB_HEADERS)
-    with urllib.request.urlopen(request, timeout=60) as response:
-        final_url = response.geturl().rstrip("/")
+    last_error: Optional[Exception] = None
+    final_url = ""
+    for attempt in range(5):
+        try:
+            request = urllib.request.Request(latest, headers=GITHUB_HEADERS)
+            with urllib.request.urlopen(request, timeout=60) as response:
+                final_url = response.geturl().rstrip("/")
+            break
+        except Exception as exc:
+            last_error = exc
+            time.sleep(2 + attempt * 2)
+    if not final_url:
+        raise InstallError(f"无法访问 GitHub 最新 Release：{last_error}")
     match = re.search(r"/releases/tag/([^/?#]+)$", final_url)
     if not match:
         raise InstallError(f"无法识别 GitHub 最新 Release：{final_url}")

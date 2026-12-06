@@ -205,7 +205,7 @@ INSTALL_FAILED_UPDATE_INCOMPATIBLE
 4. 手机弹窗出现时允许 USB 调试；
 5. Mi Fitness 已登录，手表已和手机正常连接；
 6. 电脑能运行 `adb devices` 并看到状态为 `device`；
-7. 电脑装有 Python 3。
+7. 电脑装有 Python 3.9 或更高版本。
 
 > 一键安装不需要 Android Studio，也不需要自行准备 JDK/Android SDK；仓库已包含启动 Mi Fitness 调试页所需的 `launch.dex`。
 

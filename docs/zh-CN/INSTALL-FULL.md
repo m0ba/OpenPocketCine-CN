@@ -128,7 +128,7 @@ http://手机IP:8765/frame_small.jpg
 - 打开 USB 调试、USB 调试（安全设置）和 USB 安装；
 - Mi Fitness 已连接手表；
 - `adb devices` 能看到状态为 `device`；
-- 电脑有 Python 3。
+- 电脑有 Python 3.9 或更高版本。
 
 ```bash
 ./scripts/install-watch-rpk.sh --remove-pocketwrist
