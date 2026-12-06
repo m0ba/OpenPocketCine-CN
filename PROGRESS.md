@@ -65,9 +65,10 @@
 - [x] Release 上传 APK/RPK/SHA256 配置
 - [x] Watch RPK 历史构建成功（run `47623383147`）
 - [x] Android Debug APK 历史构建成功（run `47623550300`）
-- [ ] 本轮修复后的 Watch RPK 构建通过
-- [ ] 本轮修复后的 Android APK 构建通过
-- [ ] Pre-release 中 APK/RPK/SHA256 可下载验证
+- [x] Watch RPK 0.4.6 构建通过（run `47625757258`，artifact 已验证）
+- [x] 历史 Pre-release 的 APK/RPK/SHA256 结构可下载验证（`test-1`）
+- [ ] 最终版 Android APK 构建通过
+- [ ] 最终版 Pre-release 的 APK/RPK/SHA256 可下载验证
 
 ## M5 真机验收
 

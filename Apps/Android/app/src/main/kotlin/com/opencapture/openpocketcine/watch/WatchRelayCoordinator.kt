@@ -197,7 +197,7 @@ private class WatchRelayFrameCapture(private val activity: Activity) {
         override fun run() {
             if (!running) return
             capture()
-            handler.postDelayed(this, FRAME_INTERVAL_MS)
+            handler.postDelayed(this, WatchRelayCoordinator.FRAME_INTERVAL_MS)
         }
     }
 
@@ -376,13 +376,9 @@ private class WatchRelayServer(
                             .find(String(body))?.groupValues?.getOrNull(1)?.toIntOrNull() ?: -1
                         val accepted = command(action)
                         val current = status()
-                        send(
-                            output,
-                            200,
-                            "application/json; charset=utf-8",
-                            "{\"accepted\":$accepted,\"recording\":${current.recording}," +
-                                "\"photo\":${current.photo},\"errorCode\":${if (accepted) 0 else 4}}".toByteArray(),
-                        )
+                        val response = "{\"accepted\":$accepted,\"recording\":${current.recording}," +
+                            "\"photo\":${current.photo},\"errorCode\":${if (accepted) 0 else 4}}"
+                        send(output, 200, "application/json; charset=utf-8", response.toByteArray())
                     }
                     parts[0] == "OPTIONS" ->
                         send(output, 200, "text/plain", ByteArray(0))

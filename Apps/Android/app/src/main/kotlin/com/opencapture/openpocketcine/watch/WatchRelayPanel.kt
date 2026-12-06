@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.opencapture.openpocketcine.AppModel
@@ -59,7 +60,7 @@ fun WatchRelayPanel(model: AppModel, relay: WatchRelayCoordinator) {
         Box(
             modifier = Modifier
                 .background(Color(0xE61A1B20), RoundedCornerShape(18.dp))
-                .clickable { open = true }
+                .clickable(role = Role.Button) { open = true }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         ) {
             Text(
