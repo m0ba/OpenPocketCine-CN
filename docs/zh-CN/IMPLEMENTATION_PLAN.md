@@ -370,7 +370,7 @@ npm run build
 产物：
 
 ```text
-watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.8.rpk
+watch/dist/com.opencapture.openpocketcine.watch.debug.0.4.9.rpk
 ```
 
 本机验证：
@@ -547,6 +547,7 @@ sha256sum -c SHA256SUMS.txt
 - [x] 操作模式按钮可用（用户真机确认功能正常）；
 - [ ] 拍照模式不显示录制时间；
 - [ ] 视频模式计时递增；
+- [x] 手表端屏幕常亮已由 0.4.9 增加；
 - [ ] 手表端没有因 2 秒刷新重启。
 
 ### 端到端

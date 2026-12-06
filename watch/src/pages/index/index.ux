@@ -106,6 +106,7 @@
 <script>
 import fetch from "@system.fetch"
 import storage from "@system.storage"
+import brightness from "@system.brightness"
 
 const DEFAULT_SERVER = "http://192.168.2.154:8765"
 const FRAME_INTERVAL_MS = 2000
@@ -143,6 +144,10 @@ export default {
   },
 
   onShow() {
+    brightness.setKeepScreenOn({
+      keepScreenOn: true,
+      fail: function () {}
+    })
     if (!this.relayRunning) {
       this.relayRunning = true
       this.pollStatus()
@@ -151,6 +156,10 @@ export default {
   },
 
   onHide() {
+    brightness.setKeepScreenOn({
+      keepScreenOn: false,
+      fail: function () {}
+    })
     this.relayRunning = false
     if (this.statusTimer) clearTimeout(this.statusTimer)
     if (this.frameTimer) clearTimeout(this.frameTimer)

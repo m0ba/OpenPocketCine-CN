@@ -73,6 +73,7 @@
 - [x] Android Debug APK 历史构建成功（run `47623550300`）
 - [x] Watch RPK 0.4.6 构建通过（run `47625757258`，artifact 已验证）
 - [x] Watch 0.4.8 本地构建通过，并已通过 Mi Fitness 发送到手表
+- [x] Watch 0.4.9 增加前台保持屏幕常亮，已推送到手表
 - [x] 历史 Pre-release 的 APK/RPK/SHA256 结构可下载验证（`test-1`）
 - [x] 最终版 Android APK 构建通过（run `47626996123`）
 - [x] Release workflow 构建通过（run `47627081592`）
@@ -90,7 +91,8 @@
 - [x] `/frame_small.jpg` 返回 320×180 JPEG 且内容为相机画面
 - [x] 旧 `com.haocode.pocketwrist` 已从手表卸载（Mi Fitness 显示 `uninstallApp success`）
 - [x] 视频预览底部显示“已连接”，画面约每 2 秒刷新（用户真机确认）
-- [ ] 手表显示 2 秒/帧且连续稳定（30 分钟测试进行中）
+- [x] 视频预览已确认连接并约 2 秒刷新
+- [ ] 手表保持预览 30 分钟不重启（0.4.9 屏幕常亮测试进行中）
 - [x] 拍照命令可用，相机媒体库出现新 JPEG
 - [x] 手表端拍视频、拍照功能正常（用户真机确认）
 - [x] 录制开始/停止可用，相机媒体库出现 0:02 MP4
